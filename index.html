@@ -13,7 +13,6 @@
   <style>
     /* =====================================================================
        [ДИЗАЙН-1] ЦВЕТОВАЯ ПАЛИТРА И ПЕРЕМЕННЫЕ ТЕМЫ
-       Меняй значения --bg, --card, --accent и т.д. под свой стиль
        ===================================================================== */
     :root {
       --bg: #0f1117;
@@ -149,7 +148,7 @@
     }
 
     /* =====================================================================
-       [ДИЗАЙН-6] ГАЛЕРЕЯ ФОТО, СТАТУСЫ И РЕАКЦИИ
+       [ДИЗАЙН-6] ГАЛЕРЕЯ ФОТО, СТАТУСЫ, РЕАКЦИИ И МЕДИА
        ===================================================================== */
     .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .photo-box {
@@ -196,8 +195,24 @@
     .subtabs { display: flex; gap: 6px; margin-bottom: 10px; }
     .subtabs button { flex: 1; padding: 8px 6px; font-size: 12px; }
     .subtabs button.active { background: var(--accent); color: #fff; }
-    .media-thumb { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+    .media-thumb { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex-shrink: 0; cursor: pointer; }
     .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px; background: rgba(124,140,255,0.16); color: var(--accent-2); }
+    .frame-box {
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+      border: 1px dashed rgba(255,255,255,0.14);
+    }
+    .frame-preview {
+      width: 100%;
+      max-height: 170px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #11141c;
+      margin-top: 8px;
+      display: none;
+    }
 
     /* =====================================================================
        [ДИЗАЙН-7] НИЖНЯЯ НАВИГАЦИЯ И МОДАЛЬНЫЕ ОКНА
@@ -276,7 +291,7 @@
 </header>
 
 <!-- =====================================================================
-     [РАЗМЕТКА-1] ВКЛАДКА «ВИДЖЕТЫ» (ДАТЫ, СТАТУС, СКУЧАЮ, СОН, ЦИКЛ)
+     [РАЗМЕТКА-1] ВКЛАДКА «ВИДЖЕТЫ»
      ===================================================================== -->
 <div id="tab-home" class="tab active">
   <div class="grid">
@@ -296,7 +311,7 @@
       <h3>
         <span>Статус</span>
         <span class="row" style="margin:0; gap:4px">
-          <button class="small" onclick="openStatusHistory()" title="История статусов">🕒 История →</button>
+          <button class="small" onclick="openStatusHistory()">🕒 История →</button>
         </span>
       </h3>
       <div id="statusBox">
@@ -327,13 +342,12 @@
       <div class="sub" id="missInfo">Пока никто не нажимал</div>
       <div class="sub" id="sleepLiveInfo">Сон не активен</div>
 
-      <!-- Ручной ввод сна + статистика и корреляция -->
       <div style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.06)">
         <div class="sub" style="color:var(--text); font-weight:500">Записать сон вручную</div>
         <div class="row wrap">
           <input type="date" id="sleepDateInput" style="flex:1; min-width:130px" />
           <input type="number" id="sleepHoursInput" step="0.5" min="0" max="24" placeholder="Часов (напр. 7.5)" style="max-width:135px" />
-          <input type="text" id="sleepNoteInput" placeholder="Заметка (устал, выспался...)" style="flex:1; min-width:140px" data-lpignore="true" />
+          <input type="text" id="sleepNoteInput" placeholder="Заметка..." style="flex:1; min-width:140px" data-lpignore="true" />
           <button class="small secondary" onclick="addSleepLog()">Сохранить</button>
         </div>
         <div class="sub" id="sleepStatsBox" style="margin-top:8px">Статистика сна появится после записей</div>
@@ -388,12 +402,28 @@
     <button id="subtab-games" onclick="switchMediaTab('games')">🎮 Игры</button>
   </div>
 
-  <!-- Рецепты -->
+  <!-- Рецепты: название, ссылка, фото/кадр из видео, рецепт/описание -->
   <div id="media-recipes" class="card">
     <h3>Книга рецептов</h3>
     <input id="recipeTitle" placeholder="Название блюда..." data-lpignore="true" />
-    <textarea id="recipeBody" placeholder="Ингредиенты, рецепт и описание..." data-lpignore="true"></textarea>
-    <button class="primary" style="width:100%; margin-top:8px" onclick="addRecipe()">Добавить рецепт</button>
+    <div class="row wrap">
+      <input id="recipeLink" placeholder="Ссылка на рецепт / видео..." style="flex:1; min-width:160px" data-lpignore="true" />
+      <input type="file" id="recipePhotoFile" accept="image/*" style="flex:1; min-width:150px; padding:7px; font-size:12px" />
+    </div>
+
+    <!-- Подгрузка кадра из видео для рецепта -->
+    <div class="frame-box">
+      <div class="sub" style="color:var(--text); margin-top:0">🎞 Подгрузить фото из видео (рецепт)</div>
+      <div class="row wrap">
+        <input type="file" id="recipeVideoFile" accept="video/*" style="flex:1; min-width:160px; padding:6px; font-size:12px" onchange="prepareVideoFrame('recipe')" />
+        <input type="number" id="recipeVideoSec" value="1" min="0" step="0.5" placeholder="Сек." style="max-width:85px; margin-top:0; padding:7px" />
+        <button class="small secondary" type="button" onclick="captureVideoFrame('recipe')">Взять кадр</button>
+      </div>
+      <img id="recipeFramePreview" class="frame-preview" alt="Кадр из видео" />
+    </div>
+
+    <textarea id="recipeBody" placeholder="Рецепт, ингредиенты и описание..." data-lpignore="true"></textarea>
+    <button class="primary" style="width:100%; margin-top:8px" id="addRecipeBtn" onclick="addRecipe()">Добавить рецепт</button>
     <div id="recipesList" class="list"></div>
   </div>
 
@@ -405,6 +435,18 @@
       <input id="movieLink" placeholder="Ссылка (Кинопоиск / Letterboxd / др.)" style="flex:1; min-width:160px" data-lpignore="true" />
       <input type="file" id="moviePhotoFile" accept="image/*" style="flex:1; min-width:150px; padding:7px; font-size:12px" />
     </div>
+
+    <!-- Подгрузка кадра из видео для фильма -->
+    <div class="frame-box">
+      <div class="sub" style="color:var(--text); margin-top:0">🎞 Подгрузить кадр из видео (фильм)</div>
+      <div class="row wrap">
+        <input type="file" id="movieVideoFile" accept="video/*" style="flex:1; min-width:160px; padding:6px; font-size:12px" onchange="prepareVideoFrame('movie')" />
+        <input type="number" id="movieVideoSec" value="1" min="0" step="0.5" placeholder="Сек." style="max-width:85px; margin-top:0; padding:7px" />
+        <button class="small secondary" type="button" onclick="captureVideoFrame('movie')">Взять кадр</button>
+      </div>
+      <img id="movieFramePreview" class="frame-preview" alt="Кадр из видео" />
+    </div>
+
     <textarea id="movieDesc" placeholder="Описание фильма..." style="min-height:52px" data-lpignore="true"></textarea>
     <div class="row">
       <button class="primary" style="flex:1" id="addMovieBtn" onclick="addMovie()">Добавить фильм</button>
@@ -421,6 +463,18 @@
       <input id="gameLink" placeholder="Ссылка на игру (Steam / itch.io / GitHub...)" style="flex:1; min-width:160px" data-lpignore="true" />
       <input type="file" id="gamePhotoFile" accept="image/*" style="flex:1; min-width:150px; padding:7px; font-size:12px" />
     </div>
+
+    <!-- Подгрузка кадра из видео для игры -->
+    <div class="frame-box">
+      <div class="sub" style="color:var(--text); margin-top:0">🎞 Подгрузить кадр из видео (игра)</div>
+      <div class="row wrap">
+        <input type="file" id="gameVideoFile" accept="video/*" style="flex:1; min-width:160px; padding:6px; font-size:12px" onchange="prepareVideoFrame('game')" />
+        <input type="number" id="gameVideoSec" value="1" min="0" step="0.5" placeholder="Сек." style="max-width:85px; margin-top:0; padding:7px" />
+        <button class="small secondary" type="button" onclick="captureVideoFrame('game')">Взять кадр</button>
+      </div>
+      <img id="gameFramePreview" class="frame-preview" alt="Кадр из видео" />
+    </div>
+
     <textarea id="gameDesc" placeholder="Описание игры..." style="min-height:52px" data-lpignore="true"></textarea>
     <button class="primary" style="width:100%; margin-top:8px" id="addGameBtn" onclick="addGame()">Добавить игру</button>
 
@@ -438,7 +492,7 @@
 </div>
 
 <!-- =====================================================================
-     [РАЗМЕТКА-4] ВКЛАДКА «ЗАМЕТКИ» (НАПОМИНАНИЯ + ОПИСАНИЕ)
+     [РАЗМЕТКА-4] ВКЛАДКА «ЗАМЕТКИ»
      ===================================================================== -->
 <div id="tab-notes" class="tab">
   <div class="card">
@@ -461,6 +515,42 @@
   <button onclick="switchTab('notes', this)">⏰<br>Заметки</button>
 </nav>
 
+<!-- Модалка редактирования рецепта / фильма / игры -->
+<div id="editMediaModal" class="modal-bg">
+  <div class="modal">
+    <h3 id="editMediaTitleHeader" style="margin-top:0">Редактировать</h3>
+    <label for="editMediaTitle" class="sub">Название</label>
+    <input id="editMediaTitle" data-lpignore="true" />
+
+    <div id="editMediaLinkWrap">
+      <label for="editMediaLink" class="sub">Ссылка</label>
+      <input id="editMediaLink" data-lpignore="true" />
+    </div>
+
+    <div id="editMediaPhotoWrap">
+      <label for="editMediaPhotoFile" class="sub">Заменить фото (или оставить текущее)</label>
+      <input type="file" id="editMediaPhotoFile" accept="image/*" style="padding:7px; font-size:12px" />
+      <div class="frame-box">
+        <div class="sub" style="color:var(--text); margin-top:0">🎞 Или вытянуть кадр из видео</div>
+        <div class="row wrap">
+          <input type="file" id="editMediaVideoFile" accept="video/*" style="flex:1; min-width:140px; padding:6px; font-size:12px" onchange="prepareVideoFrame('edit')" />
+          <input type="number" id="editMediaVideoSec" value="1" min="0" step="0.5" style="max-width:80px; margin-top:0; padding:7px" />
+          <button class="small secondary" type="button" onclick="captureVideoFrame('edit')">Кадр</button>
+        </div>
+        <img id="editFramePreview" class="frame-preview" alt="Кадр из видео" />
+      </div>
+    </div>
+
+    <label for="editMediaDesc" class="sub">Описание / рецепт</label>
+    <textarea id="editMediaDesc" style="min-height:90px" data-lpignore="true"></textarea>
+
+    <div class="row" style="margin-top:14px">
+      <button style="flex:1" onclick="closeModal('editMediaModal')">Отмена</button>
+      <button class="primary" style="flex:1" id="saveEditMediaBtn" onclick="saveEditedMedia()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
 <!-- Модалка просмотра фото -->
 <div id="photoViewerModal" class="modal-bg">
   <div class="modal">
@@ -468,7 +558,7 @@
     <img id="viewerImg" src="" alt="" style="width:100%; max-height:60vh; object-fit:contain; border-radius:14px; background:#11141c" />
     <div id="viewerDesc" class="sub" style="margin-top:10px"></div>
     <div class="row" style="margin-top:14px">
-      <button class="danger small" id="viewerDeleteBtn" onclick="confirmDeleteViewerPhoto()">Удалить</button>
+      <button class="danger small" id="viewerDeleteBtn" onclick="triggerViewerDelete()">Удалить</button>
       <button class="primary" style="flex:1" onclick="closeModal('photoViewerModal')">Закрыть</button>
     </div>
   </div>
@@ -551,14 +641,23 @@
   </div>
 </div>
 
-<!-- Кастомное модальное подтверждение вместо confirm() -->
+<!-- Строгая модалка удаления с двойной проверкой от случайных нажатий -->
 <div id="confirmModal" class="modal-bg">
   <div class="modal">
-    <h3 id="confirmTitle" style="margin-top:0">Подтверждение</h3>
+    <h3 id="confirmTitle" style="margin-top:0">Подтверждение удаления</h3>
     <div id="confirmText" class="sub"></div>
+
+    <label class="row sub" style="margin-top:12px">
+      <input type="checkbox" id="confirmCheck" style="width:auto; margin:0" onchange="validateStrictDelete()" />
+      Я понимаю, что это действие необратимо
+    </label>
+
+    <label for="confirmWordInput" class="sub" style="margin-top:10px">Введите слово <strong>УДАЛИТЬ</strong> для подтверждения:</label>
+    <input id="confirmWordInput" placeholder="УДАЛИТЬ" autocomplete="off" data-lpignore="true" oninput="validateStrictDelete()" />
+
     <div class="row" style="margin-top:14px">
       <button style="flex:1" onclick="resolveConfirm(false)">Отмена</button>
-      <button class="danger" style="flex:1" onclick="resolveConfirm(true)">Подтвердить</button>
+      <button class="danger" style="flex:1" id="strictDeleteBtn" disabled onclick="resolveConfirm(true)">Удалить навсегда</button>
     </div>
   </div>
 </div>
@@ -576,17 +675,14 @@ const defaultState = {
   dates: { start: '', next: '', updatedAt: 0 },
   miss: { count: 0, lastBy: '', lastAt: '' },
   sleep: { sleeping: false, since: null, sinceBy: '', lastDuration: '', logs: [] },
-  status: {
-    current: null,   // { id, text, desc, photoPath, photoDataUrl, by, createdAt, expiresAt, reactions: { '❤️': ['email1'] } }
-    history: []    // массив прошлых статусов
-  },
+  status: { current: null, history: [] },
   cycle: { lastStart: '', length: 28, ownerId: null, updatedAt: 0 },
-  movies: [],      // { id, title, desc, link, photoPath, photoDataUrl, ratings: { [userKey]: { status, score } } }
-  recipes: [],     // { id, title, desc, by }
-  games: [],       // { id, title, desc, link, photoPath, photoDataUrl, by }
-  reminders: [],   // { id, title, desc, date, done }
-  photos: [],      // { id, path, dataUrl, date, note, desc }
-  custom: []       // { title, desc, type, privateEdit, ownerId, val }
+  movies: [],
+  recipes: [],   // { id, title, link, desc, photoPath, photoDataUrl, by }
+  games: [],
+  reminders: [],
+  photos: [],
+  custom: []
 };
 
 function mergeState(incoming) {
@@ -621,8 +717,10 @@ const photoUrlCache = new Map();
 let viewerTarget = null;
 let confirmResolver = null;
 let lastImportedGithubGames = [];
+let editingMediaCtx = null; // { kind: 'recipe' | 'movie' | 'game', index: number }
+const capturedVideoBlobs = { recipe: null, movie: null, game: null, edit: null };
 
-// === UI уведомления и подтверждения ===
+// === Уведомления и строгая проверка удаления ===
 function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
@@ -631,11 +729,20 @@ function showToast(msg) {
   showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
-function askConfirm(title, text) {
+function validateStrictDelete() {
+  const checked = document.getElementById('confirmCheck').checked;
+  const word = document.getElementById('confirmWordInput').value.trim().toUpperCase();
+  document.getElementById('strictDeleteBtn').disabled = !(checked && word === 'УДАЛИТЬ');
+}
+
+function askStrictDelete(title, text) {
   return new Promise(resolve => {
     confirmResolver = resolve;
     document.getElementById('confirmTitle').textContent = title;
     document.getElementById('confirmText').textContent = text;
+    document.getElementById('confirmCheck').checked = false;
+    document.getElementById('confirmWordInput').value = '';
+    validateStrictDelete();
     document.getElementById('confirmModal').classList.add('open');
   });
 }
@@ -703,7 +810,7 @@ async function decryptData(b64) {
   return JSON.parse(new TextDecoder().decode(dec));
 }
 
-// === Автоочистка просроченных статусов (12ч / 24ч) и удаление их фото ===
+// === Автоочистка просроченных статусов (12ч / 24ч) ===
 async function purgeExpiredStatuses() {
   const now = Date.now();
   let changed = false;
@@ -773,6 +880,7 @@ function buildLightStateForStorage() {
     },
     photos: (state.photos || []).map(stripPhoto),
     movies: (state.movies || []).map(stripPhoto),
+    recipes: (state.recipes || []).map(stripPhoto),
     games: (state.games || []).map(stripPhoto)
   };
 }
@@ -801,7 +909,7 @@ async function saveState(specificSync = null, skipPullMerge = false) {
           sleep: state.sleep,
           status: light.status,
           movies: light.movies,
-          recipes: state.recipes,
+          recipes: light.recipes,
           games: light.games,
           reminders: state.reminders,
           photos: light.photos,
@@ -895,13 +1003,11 @@ async function applyWidgetRow(row) {
 
   if (row.id === 'shared_bundle') {
     const priv = state.custom.filter(w => w.privateEdit);
-    // Сохраняем локальные даты/цикл, если облачные пустые, а локальные заданы
-    const mergedDates = {
+    state.dates = {
       start: data.dates?.start || state.dates.start || '',
       next: data.dates?.next || state.dates.next || '',
       updatedAt: Math.max(data.dates?.updatedAt || 0, state.dates.updatedAt || 0)
     };
-    state.dates = mergedDates;
     state.miss = data.miss || state.miss;
     state.sleep = data.sleep || state.sleep;
     state.status = {
@@ -917,9 +1023,7 @@ async function applyWidgetRow(row) {
     await purgeExpiredStatuses();
   } else if (row.id === 'cycle_widget') {
     const incomingCycle = { ...data, ownerId: row.owner_id || data.ownerId || null };
-    if (incomingCycle.lastStart) {
-      state.cycle = incomingCycle;
-    }
+    if (incomingCycle.lastStart) state.cycle = incomingCycle;
   } else if (row.type === 'custom_private') {
     const others = state.custom.filter(w => !(w.privateEdit && w.ownerId === row.owner_id));
     const list = (Array.isArray(data) ? data : []).map(w => ({ ...w, privateEdit: true, ownerId: row.owner_id || w.ownerId }));
@@ -987,8 +1091,8 @@ async function initSupabase() {
   await pullCloudDataAndSubscribe();
 }
 
-// === Работа с фото (сжатие + шифрование + Storage) ===
-async function compressImageToJpegBlob(file, maxSize = 900, quality = 0.72) {
+// === Работа с фото и вытягивание кадра из видео ===
+async function compressImageToJpegBlob(fileOrBlob, maxSize = 900, quality = 0.72) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = e => {
@@ -1005,12 +1109,95 @@ async function compressImageToJpegBlob(file, maxSize = 900, quality = 0.72) {
       img.src = e.target.result;
     };
     reader.onerror = reject;
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(fileOrBlob);
   });
 }
 
-async function uploadEncryptedPhotoFile(file) {
-  const jpegBlob = await compressImageToJpegBlob(file);
+function getVideoIdsByScope(scope) {
+  if (scope === 'edit') {
+    return { inputId: 'editMediaVideoFile', secId: 'editMediaVideoSec', previewId: 'editFramePreview' };
+  }
+  return { inputId: `${scope}VideoFile`, secId: `${scope}VideoSec`, previewId: `${scope}FramePreview` };
+}
+
+function prepareVideoFrame(scope) {
+  const { inputId } = getVideoIdsByScope(scope);
+  const file = document.getElementById(inputId)?.files?.[0];
+  capturedVideoBlobs[scope] = null;
+  if (file) {
+    showToast('Видео выбрано — укажи секунду и нажми «Взять кадр»');
+  }
+}
+
+async function captureVideoFrame(scope) {
+  const { inputId, secId, previewId } = getVideoIdsByScope(scope);
+  const file = document.getElementById(inputId)?.files?.[0];
+  if (!file) return showToast('Сначала выбери видеофайл');
+  const sec = Math.max(0, Number(document.getElementById(secId)?.value) || 0);
+
+  const video = document.createElement('video');
+  video.muted = true;
+  video.playsInline = true;
+  const objUrl = URL.createObjectURL(file);
+  video.src = objUrl;
+
+  try {
+    await new Promise((resolve, reject) => {
+      video.onloadedmetadata = resolve;
+      video.onerror = () => reject(new Error('Не удалось прочитать видео'));
+    });
+
+    const targetTime = Math.min(sec, Math.max(0, (video.duration || sec) - 0.05));
+    await new Promise((resolve, reject) => {
+      video.onseeked = resolve;
+      video.onerror = () => reject(new Error('Ошибка перемотки видео'));
+      video.currentTime = targetTime;
+    });
+
+    const canvas = document.createElement('canvas');
+    const max = 900;
+    const scale = Math.min(1, max / Math.max(video.videoWidth || 640, video.videoHeight || 360));
+    canvas.width = Math.round((video.videoWidth || 640) * scale);
+    canvas.height = Math.round((video.videoHeight || 360) * scale);
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const blob = await new Promise((resolve, reject) =>
+      canvas.toBlob(b => b ? resolve(b) : reject(new Error('Не удалось снять кадр')), 'image/jpeg', 0.78)
+    );
+
+    capturedVideoBlobs[scope] = blob;
+    const prevImg = document.getElementById(previewId);
+    if (prevImg) {
+      prevImg.src = URL.createObjectURL(blob);
+      prevImg.style.display = 'block';
+    }
+    showToast('Кадр из видео готов');
+  } catch (e) {
+    showToast('Ошибка кадра: ' + e.message);
+  } finally {
+    URL.revokeObjectURL(objUrl);
+  }
+}
+
+async function resolvePhotoInput(fileInputId, videoScope) {
+  const file = document.getElementById(fileInputId)?.files?.[0];
+  if (file) return uploadEncryptedPhotoFile(file);
+  if (videoScope && capturedVideoBlobs[videoScope]) {
+    const up = await uploadEncryptedPhotoFile(capturedVideoBlobs[videoScope]);
+    capturedVideoBlobs[videoScope] = null;
+    const { previewId } = getVideoIdsByScope(videoScope);
+    const prevImg = document.getElementById(previewId);
+    if (prevImg) {
+      prevImg.src = '';
+      prevImg.style.display = 'none';
+    }
+    return up;
+  }
+  return null;
+}
+
+async function uploadEncryptedPhotoFile(fileOrBlob) {
+  const jpegBlob = await compressImageToJpegBlob(fileOrBlob);
   const plainBytes = new Uint8Array(await jpegBlob.arrayBuffer());
   const encBytes = await encryptBytes(plainBytes);
 
@@ -1033,6 +1220,16 @@ async function uploadEncryptedPhotoFile(file) {
     r.readAsDataURL(jpegBlob);
   });
   return { path: null, dataUrl, url: dataUrl };
+}
+
+async function removeStoragePhotoIfAny(photoPath) {
+  if (photoPath && sb && currentUser) {
+    await sb.storage.from(STORAGE_BUCKET).remove([photoPath]).catch(() => {});
+    if (photoUrlCache.has(photoPath)) {
+      URL.revokeObjectURL(photoUrlCache.get(photoPath));
+      photoUrlCache.delete(photoPath);
+    }
+  }
 }
 
 async function ensurePhotoUrl(photoPath, fallbackDataUrl) {
@@ -1069,9 +1266,9 @@ async function openPhotoViewer(title, desc, src, deleteCallback = null) {
   document.getElementById('photoViewerModal').classList.add('open');
 }
 
-async function confirmDeleteViewerPhoto() {
+async function triggerViewerDelete() {
   if (!viewerTarget) return;
-  const ok = await askConfirm('Удалить фото?', 'Фото будет удалено без возможности восстановления.');
+  const ok = await askStrictDelete('Удалить фото?', 'Введите «УДАЛИТЬ» и отметьте галочку для удаления фото.');
   if (!ok) return;
   const fn = viewerTarget;
   viewerTarget = null;
@@ -1087,7 +1284,6 @@ function daysBetween(d1, d2) {
 function render() {
   const now = new Date();
 
-  // Даты
   if (state.dates.start) {
     const s = new Date(state.dates.start + 'T00:00:00');
     document.getElementById('daysTogether').textContent = Math.max(0, daysBetween(s, now)) + ' д';
@@ -1107,16 +1303,13 @@ function render() {
     document.getElementById('nextLabel').textContent = 'дата не задана';
   }
 
-  // Статус
   renderStatusBox();
 
-  // Скучаю
   document.getElementById('missCount').textContent = state.miss.count || 0;
   document.getElementById('missInfo').textContent = state.miss.lastBy
     ? `Последний раз нажал(а): ${state.miss.lastBy} в ${state.miss.lastAt}`
     : 'Пока никто не нажимал';
 
-  // Сон
   const sbBtn = document.getElementById('sleepBtn');
   sbBtn.textContent = state.sleep.sleeping ? '☀️ Проснулся(ась)' : '🌙 Ложусь спать';
   if (state.sleep.sleeping && state.sleep.since) {
@@ -1129,7 +1322,6 @@ function render() {
   }
   renderSleepStatsAndLogs();
 
-  // Цикл
   const cycleAllowed = canEditOwned(state.cycle.ownerId);
   document.getElementById('cycleDate').disabled = !cycleAllowed;
   document.getElementById('cycleLen').disabled = !cycleAllowed;
@@ -1147,18 +1339,11 @@ function render() {
     document.getElementById('cycleLen').value = len;
   }
 
-  // Пользовательские трекеры
   renderCustomWidgets();
-
-  // Фото
   renderPhotos();
-
-  // Медиа: рецепты, фильмы, игры
   renderRecipes();
   renderMovies();
   renderGames();
-
-  // Напоминания
   renderReminders();
 }
 
@@ -1175,7 +1360,7 @@ function renderStatusBox() {
   const me = getUserKey();
   const reactions = cur.reactions || {};
 
-  let html = `
+  box.innerHTML = `
     <div style="font-size:16px; font-weight:600">${escapeHtml(cur.text)}</div>
     <div class="sub">от ${escapeHtml(cur.by || 'Партнёр')} • ${createdTime} • исчезнет через ~${leftHours}ч</div>
     ${cur.desc ? `<div class="sub" style="color:var(--text)">${escapeHtml(cur.desc)}</div>` : ''}
@@ -1188,7 +1373,6 @@ function renderStatusBox() {
       }).join('')}
     </div>
   `;
-  box.innerHTML = html;
 
   if (cur.photoPath || cur.photoDataUrl) {
     ensurePhotoUrl(cur.photoPath, cur.photoDataUrl).then(url => {
@@ -1207,16 +1391,12 @@ async function postStatus() {
   const fileInput = document.getElementById('statusPhotoFile');
   const file = fileInput.files[0];
 
-  if (!text && !file) {
-    showToast('Введи текст статуса или выбери фото');
-    return;
-  }
+  if (!text && !file) return showToast('Введи текст статуса или выбери фото');
 
   const btn = document.getElementById('postStatusBtn');
   btn.disabled = true;
   try {
-    let photoPath = null;
-    let photoDataUrl = null;
+    let photoPath = null, photoDataUrl = null;
     if (file) {
       const up = await uploadEncryptedPhotoFile(file);
       photoPath = up.path;
@@ -1259,11 +1439,9 @@ async function toggleStatusReaction(emoji) {
   const me = getUserKey();
   state.status.current.reactions = state.status.current.reactions || {};
   const list = state.status.current.reactions[emoji] || [];
-  if (list.includes(me)) {
-    state.status.current.reactions[emoji] = list.filter(x => x !== me);
-  } else {
-    state.status.current.reactions[emoji] = [...list, me];
-  }
+  state.status.current.reactions[emoji] = list.includes(me)
+    ? list.filter(x => x !== me)
+    : [...list, me];
   await saveState('shared_bundle');
 }
 
@@ -1322,10 +1500,7 @@ async function addSleepLog() {
   const date = document.getElementById('sleepDateInput').value || new Date().toISOString().slice(0, 10);
   const hours = Number(document.getElementById('sleepHoursInput').value);
   const note = document.getElementById('sleepNoteInput').value.trim();
-  if (!hours || hours <= 0 || hours > 24) {
-    showToast('Укажи часы сна от 0.5 до 24');
-    return;
-  }
+  if (!hours || hours <= 0 || hours > 24) return showToast('Укажи часы сна от 0.5 до 24');
   state.sleep.logs = state.sleep.logs || [];
   state.sleep.logs.unshift({ date, hours, by: getActorLabel(), note });
   state.sleep.logs = state.sleep.logs.slice(0, 40);
@@ -1376,21 +1551,17 @@ function renderSleepStatsAndLogs() {
 }
 
 async function deleteSleepLog(idx) {
+  const ok = await askStrictDelete('Удалить запись сна?', `Удалить запись за ${state.sleep.logs[idx]?.date || ''}?`);
+  if (!ok) return;
   state.sleep.logs.splice(idx, 1);
   await saveState('shared_bundle');
 }
 
 // === Цикл и пользовательские трекеры ===
 async function saveCycle() {
-  if (!canEditOwned(state.cycle.ownerId)) {
-    showToast('Этот трекер принадлежит другому аккаунту');
-    return;
-  }
+  if (!canEditOwned(state.cycle.ownerId)) return showToast('Этот трекер принадлежит другому аккаунту');
   const lastStart = document.getElementById('cycleDate').value;
-  if (!lastStart) {
-    showToast('Выбери дату');
-    return;
-  }
+  if (!lastStart) return showToast('Выбери дату');
   state.cycle = {
     lastStart,
     length: Number(document.getElementById('cycleLen').value) || 28,
@@ -1473,7 +1644,7 @@ function editCustomText(i) {
 }
 async function delCustom(i) {
   if (!canEditOwned(state.custom[i].ownerId)) return;
-  const ok = await askConfirm('Удалить трекер?', `Удалить «${state.custom[i].title}»?`);
+  const ok = await askStrictDelete('Удалить трекер?', `Удалить трекер «${state.custom[i].title}»?`);
   if (!ok) return;
   const wasPriv = state.custom[i].privateEdit;
   state.custom.splice(i, 1);
@@ -1511,13 +1682,7 @@ function renderPhotos() {
         p.desc || '',
         url,
         async () => {
-          if (p.path && sb && currentUser) {
-            await sb.storage.from(STORAGE_BUCKET).remove([p.path]).catch(() => {});
-            if (photoUrlCache.has(p.path)) {
-              URL.revokeObjectURL(photoUrlCache.get(p.path));
-              photoUrlCache.delete(p.path);
-            }
-          }
+          await removeStoragePhotoIfAny(p.path);
           state.photos.splice(i, 1);
           await saveState('shared_bundle');
           showToast('Фото удалено');
@@ -1566,7 +1731,7 @@ async function addPhoto() {
   }
 }
 
-// === Медиа: Рецепты, Фильмы, Игры ===
+// === Медиа: Рецепты, Фильмы, Игры + Редактирование ===
 function switchMediaTab(name) {
   ['recipes', 'movies', 'games'].forEach(k => {
     document.getElementById('subtab-' + k).classList.toggle('active', k === name);
@@ -1574,16 +1739,97 @@ function switchMediaTab(name) {
   });
 }
 
+function openEditMedia(kind, index) {
+  const list = kind === 'recipe' ? state.recipes : (kind === 'movie' ? state.movies : state.games);
+  const item = list[index];
+  if (!item) return;
+
+  editingMediaCtx = { kind, index };
+  capturedVideoBlobs.edit = null;
+  const prevImg = document.getElementById('editFramePreview');
+  if (prevImg) { prevImg.src = ''; prevImg.style.display = 'none'; }
+
+  const titles = { recipe: 'Редактировать рецепт', movie: 'Редактировать фильм', game: 'Редактировать игру' };
+  document.getElementById('editMediaTitleHeader').textContent = titles[kind];
+  document.getElementById('editMediaTitle').value = item.title || '';
+  document.getElementById('editMediaLink').value = item.link || '';
+  document.getElementById('editMediaDesc').value = item.desc || '';
+  document.getElementById('editMediaPhotoFile').value = '';
+  document.getElementById('editMediaVideoFile').value = '';
+  document.getElementById('editMediaVideoSec').value = '1';
+
+  document.getElementById('editMediaModal').classList.add('open');
+}
+
+async function saveEditedMedia() {
+  if (!editingMediaCtx) return;
+  const { kind, index } = editingMediaCtx;
+  const list = kind === 'recipe' ? state.recipes : (kind === 'movie' ? state.movies : state.games);
+  const item = list[index];
+  if (!item) return;
+
+  const title = document.getElementById('editMediaTitle').value.trim();
+  if (!title) return showToast('Название не может быть пустым');
+
+  const btn = document.getElementById('saveEditMediaBtn');
+  btn.disabled = true;
+  try {
+    const newPhoto = await resolvePhotoInput('editMediaPhotoFile', 'edit');
+    if (newPhoto) {
+      if (item.photoPath && item.photoPath !== newPhoto.path) {
+        await removeStoragePhotoIfAny(item.photoPath);
+      }
+      item.photoPath = newPhoto.path;
+      item.photoDataUrl = newPhoto.dataUrl;
+    }
+
+    item.title = title;
+    item.link = document.getElementById('editMediaLink').value.trim();
+    item.desc = document.getElementById('editMediaDesc').value.trim();
+
+    closeModal('editMediaModal');
+    editingMediaCtx = null;
+    await saveState('shared_bundle');
+    showToast('Изменения сохранены');
+  } catch (e) {
+    showToast('Ошибка: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 // Рецепты
 async function addRecipe() {
   const title = document.getElementById('recipeTitle').value.trim();
+  const link = document.getElementById('recipeLink').value.trim();
   const desc = document.getElementById('recipeBody').value.trim();
   if (!title) return showToast('Введи название рецепта');
-  state.recipes.unshift({ id: String(Date.now()), title, desc, by: getActorLabel() });
-  document.getElementById('recipeTitle').value = '';
-  document.getElementById('recipeBody').value = '';
-  await saveState('shared_bundle');
-  showToast('Рецепт добавлен');
+
+  const btn = document.getElementById('addRecipeBtn');
+  btn.disabled = true;
+  try {
+    const photo = await resolvePhotoInput('recipePhotoFile', 'recipe');
+    state.recipes.unshift({
+      id: String(Date.now()),
+      title,
+      link,
+      desc,
+      photoPath: photo?.path || null,
+      photoDataUrl: photo?.dataUrl || null,
+      by: getActorLabel()
+    });
+    document.getElementById('recipeTitle').value = '';
+    document.getElementById('recipeLink').value = '';
+    document.getElementById('recipeBody').value = '';
+    document.getElementById('recipePhotoFile').value = '';
+    document.getElementById('recipeVideoFile').value = '';
+    await saveState('shared_bundle');
+    showToast('Рецепт добавлен');
+  } catch (e) {
+    showToast('Ошибка: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 function renderRecipes() {
@@ -1592,22 +1838,48 @@ function renderRecipes() {
     el.innerHTML = '<div class="sub">Рецептов пока нет</div>';
     return;
   }
-  el.innerHTML = state.recipes.map((r, i) =>
-    `<div class="item">
+  el.innerHTML = '';
+  state.recipes.forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
       <div class="item-top">
-        <strong>🍳 ${escapeHtml(r.title)}</strong>
-        <button class="small" onclick="delRecipe(${i})">×</button>
+        <div class="row" style="margin:0; align-items:flex-start; flex:1">
+          <span class="recipe-thumb-slot"></span>
+          <div style="flex:1">
+            <strong>🍳 ${escapeHtml(r.title)}</strong>
+            ${r.desc ? `<div class="sub" style="color:var(--text); white-space:pre-line">${escapeHtml(r.desc)}</div>` : ''}
+            ${r.link ? `<div class="sub"><a href="${escapeHtml(r.link)}" target="_blank" rel="noopener" style="color:var(--accent-2)">Открыть ссылку ↗</a></div>` : ''}
+            <div class="sub">Добавил(а): ${escapeHtml(r.by || '')}</div>
+          </div>
+        </div>
+        <div class="row" style="margin:0; gap:4px">
+          <button class="small" onclick="openEditMedia('recipe', ${i})">✎</button>
+          <button class="small" onclick="delRecipe(${i})">×</button>
+        </div>
       </div>
-      ${r.desc ? `<div class="sub" style="color:var(--text); white-space:pre-line">${escapeHtml(r.desc)}</div>` : ''}
-      <div class="sub">Добавил(а): ${escapeHtml(r.by || '')}</div>
-    </div>`
-  ).join('');
+    `;
+    if (r.photoPath || r.photoDataUrl) {
+      ensurePhotoUrl(r.photoPath, r.photoDataUrl).then(url => {
+        if (!url) return;
+        const slot = div.querySelector('.recipe-thumb-slot');
+        if (!slot) return;
+        slot.innerHTML = `<img src="${url}" class="media-thumb" alt="" />`;
+        slot.querySelector('img').onclick = () => openPhotoViewer(r.title, r.desc || '', url, null);
+      });
+    }
+    el.appendChild(div);
+  });
 }
 
 async function delRecipe(i) {
-  if (!await askConfirm('Удалить рецепт?', `Удалить «${state.recipes[i].title}»?`)) return;
+  const r = state.recipes[i];
+  const ok = await askStrictDelete('Удалить рецепт?', `Удалить рецепт «${r?.title || ''}»?`);
+  if (!ok) return;
+  await removeStoragePhotoIfAny(r?.photoPath);
   state.recipes.splice(i, 1);
   await saveState('shared_bundle');
+  showToast('Рецепт удалён');
 }
 
 // Фильмы
@@ -1615,34 +1887,27 @@ async function addMovie() {
   const title = document.getElementById('movieTitle').value.trim();
   const link = document.getElementById('movieLink').value.trim();
   const desc = document.getElementById('movieDesc').value.trim();
-  const fileInput = document.getElementById('moviePhotoFile');
-  const file = fileInput.files[0];
-
   if (!title) return showToast('Введи название фильма');
 
   const btn = document.getElementById('addMovieBtn');
   btn.disabled = true;
   try {
-    let photoPath = null, photoDataUrl = null;
-    if (file) {
-      const up = await uploadEncryptedPhotoFile(file);
-      photoPath = up.path;
-      photoDataUrl = up.dataUrl;
-    }
+    const photo = await resolvePhotoInput('moviePhotoFile', 'movie');
     const me = getUserKey();
     state.movies.unshift({
       id: String(Date.now()),
       title,
       link,
       desc,
-      photoPath,
-      photoDataUrl,
+      photoPath: photo?.path || null,
+      photoDataUrl: photo?.dataUrl || null,
       ratings: { [me]: { status: 'хочу посмотреть', score: '' } }
     });
     document.getElementById('movieTitle').value = '';
     document.getElementById('movieLink').value = '';
     document.getElementById('movieDesc').value = '';
-    fileInput.value = '';
+    document.getElementById('moviePhotoFile').value = '';
+    document.getElementById('movieVideoFile').value = '';
     await saveState('shared_bundle');
     showToast('Фильм добавлен');
   } catch (e) {
@@ -1692,7 +1957,10 @@ function renderMovies() {
             ${m.link ? `<div class="sub"><a href="${escapeHtml(m.link)}" target="_blank" rel="noopener" style="color:var(--accent-2)">Открыть ссылку ↗</a></div>` : ''}
           </div>
         </div>
-        <button class="small" onclick="delMovie(${i})">×</button>
+        <div class="row" style="margin:0; gap:4px">
+          <button class="small" onclick="openEditMedia('movie', ${i})">✎</button>
+          <button class="small" onclick="delMovie(${i})">×</button>
+        </div>
       </div>
       <div class="row wrap" style="margin-top:4px">
         <select style="flex:1; min-width:140px; margin-top:0; padding:6px 8px; font-size:12px" onchange="updateMovieRating(${i}, 'status', this.value)">
@@ -1719,9 +1987,13 @@ function renderMovies() {
 }
 
 async function delMovie(i) {
-  if (!await askConfirm('Удалить фильм?', `Удалить «${state.movies[i].title}»?`)) return;
+  const m = state.movies[i];
+  const ok = await askStrictDelete('Удалить фильм?', `Удалить фильм «${m?.title || ''}»?`);
+  if (!ok) return;
+  await removeStoragePhotoIfAny(m?.photoPath);
   state.movies.splice(i, 1);
   await saveState('shared_bundle');
+  showToast('Фильм удалён');
 }
 
 function pickRandomMovie() {
@@ -1738,33 +2010,26 @@ async function addGame() {
   const title = document.getElementById('gameTitle').value.trim();
   const link = document.getElementById('gameLink').value.trim();
   const desc = document.getElementById('gameDesc').value.trim();
-  const fileInput = document.getElementById('gamePhotoFile');
-  const file = fileInput.files[0];
-
   if (!title) return showToast('Введи название игры');
 
   const btn = document.getElementById('addGameBtn');
   btn.disabled = true;
   try {
-    let photoPath = null, photoDataUrl = null;
-    if (file) {
-      const up = await uploadEncryptedPhotoFile(file);
-      photoPath = up.path;
-      photoDataUrl = up.dataUrl;
-    }
+    const photo = await resolvePhotoInput('gamePhotoFile', 'game');
     state.games.unshift({
       id: String(Date.now()),
       title,
       link,
       desc,
-      photoPath,
-      photoDataUrl,
+      photoPath: photo?.path || null,
+      photoDataUrl: photo?.dataUrl || null,
       by: getActorLabel()
     });
     document.getElementById('gameTitle').value = '';
     document.getElementById('gameLink').value = '';
     document.getElementById('gameDesc').value = '';
-    fileInput.value = '';
+    document.getElementById('gamePhotoFile').value = '';
+    document.getElementById('gameVideoFile').value = '';
     await saveState('shared_bundle');
     showToast('Игра добавлена');
   } catch (e) {
@@ -1784,7 +2049,6 @@ async function importGithubGames() {
     const res = await fetch(`https://api.github.com/users/${encodeURIComponent(user)}/repos?per_page=30&sort=updated`);
     if (!res.ok) throw new Error('Пользователь или репозитории не найдены');
     const repos = await res.json();
-    // Фильтруем похожие на игры / веб-игры репозитории или показываем все с кнопкой добавления
     lastImportedGithubGames = repos.map(r => ({
       title: r.name,
       link: r.homepage || r.html_url,
@@ -1848,7 +2112,10 @@ function renderGames() {
             ${g.link ? `<div class="sub"><a href="${escapeHtml(g.link)}" target="_blank" rel="noopener" style="color:var(--accent-2)">Играть / Ссылка ↗</a></div>` : ''}
           </div>
         </div>
-        <button class="small" onclick="delGame(${i})">×</button>
+        <div class="row" style="margin:0; gap:4px">
+          <button class="small" onclick="openEditMedia('game', ${i})">✎</button>
+          <button class="small" onclick="delGame(${i})">×</button>
+        </div>
       </div>
     `;
 
@@ -1866,9 +2133,13 @@ function renderGames() {
 }
 
 async function delGame(i) {
-  if (!await askConfirm('Удалить игру?', `Удалить «${state.games[i].title}»?`)) return;
+  const g = state.games[i];
+  const ok = await askStrictDelete('Удалить игру?', `Удалить игру «${g?.title || ''}»?`);
+  if (!ok) return;
+  await removeStoragePhotoIfAny(g?.photoPath);
   state.games.splice(i, 1);
   await saveState('shared_bundle');
+  showToast('Игра удалена');
 }
 
 // === Напоминания ===
@@ -1910,6 +2181,8 @@ async function toggleRem(i) {
 }
 
 async function delRem(i) {
+  const ok = await askStrictDelete('Удалить напоминание?', `Удалить «${state.reminders[i]?.title || ''}»?`);
+  if (!ok) return;
   state.reminders.splice(i, 1);
   await saveState('shared_bundle');
 }
@@ -1935,11 +2208,9 @@ function openSettings() {
 async function saveSettings() {
   const prevSbUrl = cfg.sbUrl;
   const prevSbKey = cfg.sbKey;
-  const newStart = document.getElementById('setStart').value;
-  const newNext = document.getElementById('setNext').value;
 
-  state.dates.start = newStart;
-  state.dates.next = newNext;
+  state.dates.start = document.getElementById('setStart').value;
+  state.dates.next = document.getElementById('setNext').value;
   state.dates.updatedAt = Date.now();
 
   cfg = {
@@ -1954,9 +2225,7 @@ async function saveSettings() {
   if (cloudChanged) {
     await saveState('shared_bundle', true);
     await initSupabase();
-    if (sb && currentUser) {
-      await saveState('shared_bundle');
-    }
+    if (sb && currentUser) await saveState('shared_bundle');
   } else {
     await saveState('shared_bundle');
   }
@@ -1971,7 +2240,6 @@ function closeModal(id) {
   await purgeExpiredStatuses();
   render();
   await initSupabase();
-  // Периодическая проверка автоудаления статусов (каждые 5 минут)
   setInterval(async () => {
     if (await purgeExpiredStatuses()) {
       await saveState('shared_bundle');

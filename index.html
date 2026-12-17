@@ -4,12 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f1117" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.json" />
   <title>Our Space — Private</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    /* =====================================================================
+       [ДИЗАЙН-1] ЦВЕТОВАЯ ПАЛИТРА И ПЕРЕМЕННЫЕ ТЕМЫ
+       Меняй значения --bg, --card, --accent и т.д. под свой стиль
+       ===================================================================== */
     :root {
       --bg: #0f1117;
       --card: #181b24;
@@ -22,74 +27,245 @@
       --danger: #f87171;
       --radius: 20px;
     }
+
+    /* =====================================================================
+       [ДИЗАЙН-2] БАЗОВАЯ ТИПОГРАФИКА И КОНТЕЙНЕР СТРАНИЦЫ
+       ===================================================================== */
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text); padding: 16px 14px 96px;
-      max-width: 520px; margin-inline: auto;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 14px 98px;
+      max-width: 540px;
+      margin-inline: auto;
     }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; }
-    header h1 { font-size: 20px; margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge { font-size: 11px; padding: 4px 9px; border-radius: 99px; background: var(--card-2); color: var(--green); }
+
+    /* =====================================================================
+       [ДИЗАЙН-3] ШАПКА И БЕЙДЖИ СОСТОЯНИЯ
+       ===================================================================== */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 8px;
+    }
+    header h1 {
+      font-size: 20px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: var(--card-2);
+      color: var(--green);
+    }
     .badge.offline { color: var(--muted); }
     .badge.warn { color: var(--danger); }
+
+    /* =====================================================================
+       [ДИЗАЙН-4] СЕТКА И КАРТОЧКИ ВИДЖЕТОВ
+       ===================================================================== */
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .card {
-      background: var(--card); border-radius: var(--radius); padding: 15px;
-      border: 1px solid rgba(255,255,255,0.05); position: relative;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 15px;
+      border: 1px solid rgba(255,255,255,0.06);
+      position: relative;
     }
     .card.full { grid-column: 1 / -1; }
-    .card h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 500; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
     .big { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
-    .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+    .err { color: var(--danger); font-size: 12px; margin-top: 6px; }
+
+    /* =====================================================================
+       [ДИЗАЙН-5] КНОПКИ И ПОЛЯ ВВОДА
+       ===================================================================== */
     button {
-      background: var(--card-2); color: var(--text); border: none; border-radius: 14px;
-      padding: 10px 14px; font-size: 14px; font-weight: 500; cursor: pointer;
+      background: var(--card-2);
+      color: var(--text);
+      border: none;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
     }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary { background: var(--accent); color: #fff; }
     button.secondary { background: var(--accent-2); color: #fff; }
+    button.danger { background: rgba(248,113,113,0.18); color: var(--danger); }
     button.small { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+
     input, select, textarea {
-      width: 100%; background: var(--card-2); color: var(--text); border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-top: 6px; outline: none;
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      margin-top: 6px;
+      outline: none;
+      font-family: inherit;
     }
+    textarea { resize: vertical; min-height: 64px; }
+
     .row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .wrap { flex-wrap: wrap; }
     .list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
     .item {
-      background: var(--card-2); padding: 10px 12px; border-radius: 12px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px;
+      background: var(--card-2);
+      padding: 12px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14px;
     }
-    .item.done span { text-decoration: line-through; color: var(--muted); }
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    /* =====================================================================
+       [ДИЗАЙН-6] ГАЛЕРЕЯ ФОТО, СТАТУСЫ И РЕАКЦИИ
+       ===================================================================== */
     .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .photo-box { background: var(--card-2); border-radius: 12px; overflow: hidden; font-size: 10px; color: var(--muted); position: relative; }
+    .photo-box {
+      background: var(--card-2);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 10px;
+      color: var(--muted);
+      cursor: pointer;
+    }
     .photo-box img, .photo-placeholder {
-      width: 100%; aspect-ratio: 1; object-fit: cover; display: block;
-      background: #141720; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      display: block;
+      background: #141720;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
     }
     .photo-box .meta { padding: 5px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .lock { font-size: 11px; opacity: 0.75; }
+    .status-photo {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+    .reactions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .react-btn {
+      padding: 5px 9px;
+      border-radius: 99px;
+      font-size: 12px;
+      background: var(--card-2);
+      border: 1px solid transparent;
+    }
+    .react-btn.active {
+      border-color: var(--accent);
+      background: rgba(255,107,139,0.16);
+    }
+    .subtabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .subtabs button { flex: 1; padding: 8px 6px; font-size: 12px; }
+    .subtabs button.active { background: var(--accent); color: #fff; }
+    .media-thumb { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+    .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px; background: rgba(124,140,255,0.16); color: var(--accent-2); }
+
+    /* =====================================================================
+       [ДИЗАЙН-7] НИЖНЯЯ НАВИГАЦИЯ И МОДАЛЬНЫЕ ОКНА
+       ===================================================================== */
     .nav {
-      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
-      width: calc(100% - 24px); max-width: 492px;
-      background: rgba(24,27,36,0.92); backdrop-filter: blur(14px);
-      border: 1px solid rgba(255,255,255,0.08); border-radius: 22px;
-      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; gap: 4px;
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 516px;
+      background: rgba(24,27,36,0.94);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 22px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px;
+      gap: 4px;
+      z-index: 30;
     }
     .nav button { background: transparent; font-size: 11px; padding: 8px 4px; color: var(--muted); border-radius: 14px; }
     .nav button.active { background: var(--card-2); color: var(--text); }
     .tab { display: none; }
     .tab.active { display: block; }
+
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none;
-      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
     }
     .modal-bg.open { display: flex; }
-    .modal { background: var(--card); border-radius: 22px; padding: 18px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; }
-    .err { color: var(--danger); font-size: 12px; margin-top: 6px; }
+    .modal {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 18px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      z-index: 90;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .toast.show { display: block; }
   </style>
 </head>
 <body>
+
+<div id="toast" class="toast"></div>
 
 <header>
   <h1>Our Space <span id="syncBadge" class="badge offline">Local E2EE</span></h1>
@@ -99,7 +275,9 @@
   </div>
 </header>
 
-<!-- Вкладка 1: Виджеты -->
+<!-- =====================================================================
+     [РАЗМЕТКА-1] ВКЛАДКА «ВИДЖЕТЫ» (ДАТЫ, СТАТУС, СКУЧАЮ, СОН, ЦИКЛ)
+     ===================================================================== -->
 <div id="tab-home" class="tab active">
   <div class="grid">
     <div class="card">
@@ -113,93 +291,209 @@
       <div class="sub" id="nextLabel">дата не задана</div>
     </div>
 
+    <!-- Статус с фото, автоудалением 12/24ч, историей и реакциями -->
     <div class="card full">
-      <h3>Статус и настроение <span class="lock">🔒 E2EE</span></h3>
+      <h3>
+        <span>Статус</span>
+        <span class="row" style="margin:0; gap:4px">
+          <button class="small" onclick="openStatusHistory()" title="История статусов">🕒 История →</button>
+        </span>
+      </h3>
+      <div id="statusBox">
+        <div class="sub">Активного статуса нет</div>
+      </div>
+
+      <div style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.06)">
+        <input type="text" id="statusInput" placeholder="Новый статус..." data-lpignore="true" />
+        <textarea id="statusDesc" placeholder="Описание (необязательно)..." style="min-height:48px" data-lpignore="true"></textarea>
+        <div class="row wrap">
+          <input type="file" id="statusPhotoFile" accept="image/*" style="flex:1; min-width:170px; padding:7px; font-size:12px" />
+          <select id="statusTtl" style="max-width:105px; margin-top:0">
+            <option value="12">12 часов</option>
+            <option value="24" selected>24 часа</option>
+          </select>
+          <button class="secondary small" id="postStatusBtn" onclick="postStatus()">Опубликовать</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Скучаю и Сон -->
+    <div class="card full">
+      <h3>Скучаю и Сон</h3>
       <div class="row">
         <button style="flex:1" onclick="sendMiss()">💓 Я скучаю (<span id="missCount">0</span>)</button>
         <button style="flex:1" onclick="toggleSleep()" id="sleepBtn">🌙 Ложусь спать</button>
       </div>
-      <div class="sub" id="lastEvents">Пока нет событий</div>
-      <div class="row">
-        <input id="statusInput" placeholder="Короткий статус (напр. еду домой)..." />
-        <button class="secondary" onclick="saveStatus()">Ок</button>
+      <div class="sub" id="missInfo">Пока никто не нажимал</div>
+      <div class="sub" id="sleepLiveInfo">Сон не активен</div>
+
+      <!-- Ручной ввод сна + статистика и корреляция -->
+      <div style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.06)">
+        <div class="sub" style="color:var(--text); font-weight:500">Записать сон вручную</div>
+        <div class="row wrap">
+          <input type="date" id="sleepDateInput" style="flex:1; min-width:130px" />
+          <input type="number" id="sleepHoursInput" step="0.5" min="0" max="24" placeholder="Часов (напр. 7.5)" style="max-width:135px" />
+          <input type="text" id="sleepNoteInput" placeholder="Заметка (устал, выспался...)" style="flex:1; min-width:140px" data-lpignore="true" />
+          <button class="small secondary" onclick="addSleepLog()">Сохранить</button>
+        </div>
+        <div class="sub" id="sleepStatsBox" style="margin-top:8px">Статистика сна появится после записей</div>
+        <div id="sleepLogsList" class="list"></div>
       </div>
-      <div class="sub" id="currentStatus"></div>
     </div>
 
+    <!-- Цикл -->
     <div class="card full">
-      <h3>Цикл <span class="lock" id="cycleLockLabel">🔐 владелец</span></h3>
+      <h3>Цикл <span class="badge offline" id="cycleLockLabel">владелец</span></h3>
       <div id="cycleView" class="sub">Не задан</div>
-      <div class="row">
-        <input type="date" id="cycleDate" />
-        <input type="number" id="cycleLen" value="28" style="max-width:80px" title="Длина цикла" />
+      <div class="row wrap">
+        <input type="date" id="cycleDate" style="flex:1; min-width:140px" />
+        <input type="number" id="cycleLen" value="28" style="max-width:85px" title="Длина цикла" />
         <button id="cycleSaveBtn" onclick="saveCycle()">Сохранить</button>
       </div>
     </div>
 
+    <!-- Пользовательские трекеры -->
     <div id="customWidgets" class="grid" style="grid-column:1/-1"></div>
 
-    <div class="card full" style="text-align:center">
+    <div class="card full">
       <button class="primary" style="width:100%" onclick="openNewWidget()">+ Добавить новый трекер</button>
     </div>
   </div>
 </div>
 
-<!-- Вкладка 2: Фото -->
+<!-- =====================================================================
+     [РАЗМЕТКА-2] ВКЛАДКА «ФОТО»
+     ===================================================================== -->
 <div id="tab-photos" class="tab">
   <div class="card">
-    <h3>Фото с датами <span class="lock">🔒 AES + Storage</span></h3>
+    <h3>Фото с датами</h3>
     <input type="file" id="photoFile" accept="image/*" />
-    <div class="row">
-      <input type="date" id="photoDate" />
-      <input type="text" id="photoNote" placeholder="Подпись..." />
+    <div class="row wrap">
+      <input type="date" id="photoDate" style="flex:1; min-width:135px" />
+      <input type="text" id="photoNote" placeholder="Подпись..." style="flex:1; min-width:140px" data-lpignore="true" />
     </div>
+    <textarea id="photoDesc" placeholder="Описание момента (необязательно)..." style="min-height:52px" data-lpignore="true"></textarea>
     <button class="primary" style="width:100%; margin-top:8px" id="addPhotoBtn" onclick="addPhoto()">Зашифровать и загрузить</button>
     <div id="photosGrid" class="photos"></div>
   </div>
 </div>
 
-<!-- Вкладка 3: Фильмы -->
-<div id="tab-movies" class="tab">
-  <div class="card">
-    <h3>Общий список фильмов</h3>
-    <div class="row">
-      <input id="movieInput" placeholder="Название фильма или сериала..." />
-      <button class="primary" onclick="addMovie()">+</button>
+<!-- =====================================================================
+     [РАЗМЕТКА-3] ВКЛАДКА «МЕДИА» (РЕЦЕПТЫ, ФИЛЬМЫ, ИГРЫ)
+     ===================================================================== -->
+<div id="tab-media" class="tab">
+  <div class="subtabs">
+    <button class="active" id="subtab-recipes" onclick="switchMediaTab('recipes')">🍳 Рецепты</button>
+    <button id="subtab-movies" onclick="switchMediaTab('movies')">🎬 Фильмы</button>
+    <button id="subtab-games" onclick="switchMediaTab('games')">🎮 Игры</button>
+  </div>
+
+  <!-- Рецепты -->
+  <div id="media-recipes" class="card">
+    <h3>Книга рецептов</h3>
+    <input id="recipeTitle" placeholder="Название блюда..." data-lpignore="true" />
+    <textarea id="recipeBody" placeholder="Ингредиенты, рецепт и описание..." data-lpignore="true"></textarea>
+    <button class="primary" style="width:100%; margin-top:8px" onclick="addRecipe()">Добавить рецепт</button>
+    <div id="recipesList" class="list"></div>
+  </div>
+
+  <!-- Фильмы -->
+  <div id="media-movies" class="card" style="display:none">
+    <h3>Фильмы</h3>
+    <input id="movieTitle" placeholder="Название фильма или сериала..." data-lpignore="true" />
+    <div class="row wrap">
+      <input id="movieLink" placeholder="Ссылка (Кинопоиск / Letterboxd / др.)" style="flex:1; min-width:160px" data-lpignore="true" />
+      <input type="file" id="moviePhotoFile" accept="image/*" style="flex:1; min-width:150px; padding:7px; font-size:12px" />
     </div>
-    <button style="width:100%; margin-top:8px" onclick="pickRandomMovie()">🎲 Выбрать случайный</button>
+    <textarea id="movieDesc" placeholder="Описание фильма..." style="min-height:52px" data-lpignore="true"></textarea>
+    <div class="row">
+      <button class="primary" style="flex:1" id="addMovieBtn" onclick="addMovie()">Добавить фильм</button>
+      <button onclick="pickRandomMovie()">🎲 Случайный</button>
+    </div>
     <div id="moviesList" class="list"></div>
+  </div>
+
+  <!-- Игры -->
+  <div id="media-games" class="card" style="display:none">
+    <h3>Игры</h3>
+    <input id="gameTitle" placeholder="Название игры..." data-lpignore="true" />
+    <div class="row wrap">
+      <input id="gameLink" placeholder="Ссылка на игру (Steam / itch.io / GitHub...)" style="flex:1; min-width:160px" data-lpignore="true" />
+      <input type="file" id="gamePhotoFile" accept="image/*" style="flex:1; min-width:150px; padding:7px; font-size:12px" />
+    </div>
+    <textarea id="gameDesc" placeholder="Описание игры..." style="min-height:52px" data-lpignore="true"></textarea>
+    <button class="primary" style="width:100%; margin-top:8px" id="addGameBtn" onclick="addGame()">Добавить игру</button>
+
+    <div style="margin-top:12px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.06)">
+      <div class="sub" style="color:var(--text); font-weight:500">Подтянуть мои игры с GitHub</div>
+      <div class="row">
+        <input id="ghUserInput" placeholder="GitHub username (напр. krumnue)" data-lpignore="true" />
+        <button class="secondary small" onclick="importGithubGames()">Загрузить</button>
+      </div>
+      <div id="ghGamesPreview" class="list"></div>
+    </div>
+
+    <div id="gamesList" class="list"></div>
   </div>
 </div>
 
-<!-- Вкладка 4: Напоминания -->
+<!-- =====================================================================
+     [РАЗМЕТКА-4] ВКЛАДКА «ЗАМЕТКИ» (НАПОМИНАНИЯ + ОПИСАНИЕ)
+     ===================================================================== -->
 <div id="tab-notes" class="tab">
   <div class="card">
     <h3>Напоминания</h3>
-    <div class="row">
-      <input id="remInput" placeholder="Что не забыть?" />
-      <input type="date" id="remDate" style="max-width:140px" />
-      <button class="primary" onclick="addReminder()">+</button>
+    <div class="row wrap">
+      <input id="remInput" placeholder="Что не забыть?" style="flex:1; min-width:150px" data-lpignore="true" />
+      <input type="date" id="remDate" style="max-width:145px" />
     </div>
+    <textarea id="remDesc" placeholder="Описание / детали (необязательно)..." style="min-height:48px" data-lpignore="true"></textarea>
+    <button class="primary" style="width:100%; margin-top:8px" onclick="addReminder()">Добавить напоминание</button>
     <div id="remList" class="list"></div>
   </div>
 </div>
 
+<!-- Нижняя навигация -->
 <nav class="nav">
   <button class="active" onclick="switchTab('home', this)">🏠<br>Виджеты</button>
   <button onclick="switchTab('photos', this)">📷<br>Фото</button>
-  <button onclick="switchTab('movies', this)">🎬<br>Фильмы</button>
+  <button onclick="switchTab('media', this)">🍿<br>Медиа</button>
   <button onclick="switchTab('notes', this)">⏰<br>Заметки</button>
 </nav>
+
+<!-- Модалка просмотра фото -->
+<div id="photoViewerModal" class="modal-bg">
+  <div class="modal">
+    <h3 id="viewerTitle" style="margin-top:0">Фото</h3>
+    <img id="viewerImg" src="" alt="" style="width:100%; max-height:60vh; object-fit:contain; border-radius:14px; background:#11141c" />
+    <div id="viewerDesc" class="sub" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="danger small" id="viewerDeleteBtn" onclick="confirmDeleteViewerPhoto()">Удалить</button>
+      <button class="primary" style="flex:1" onclick="closeModal('photoViewerModal')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка истории статусов -->
+<div id="statusHistoryModal" class="modal-bg">
+  <div class="modal">
+    <h3 style="margin-top:0">История статусов</h3>
+    <div class="sub">Старые статусы автоматически удаляются через 12 или 24 часа</div>
+    <div id="statusHistoryList" class="list"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="primary" style="flex:1" onclick="closeModal('statusHistoryModal')">Закрыть</button>
+    </div>
+  </div>
+</div>
 
 <!-- Модалка входа Supabase Auth -->
 <div id="authModal" class="modal-bg">
   <div class="modal">
     <h3 style="margin-top:0">Вход в аккаунт пары</h3>
     <div class="sub">Используется для RLS-прав и приватного Storage</div>
-    <label class="sub">Email</label>
-    <input type="email" id="authEmail" placeholder="you@example.com" autocomplete="email" />
-    <label class="sub">Пароль</label>
+    <label for="authEmail" class="sub">Email</label>
+    <input type="email" id="authEmail" placeholder="you@example.com" autocomplete="username" />
+    <label for="authPassword" class="sub">Пароль</label>
     <input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password" />
     <div id="authError" class="err"></div>
     <div class="row" style="margin-top:14px">
@@ -213,17 +507,17 @@
 <div id="settingsModal" class="modal-bg">
   <div class="modal">
     <h3 style="margin-top:0">Настройки и Приватность</h3>
-    <label class="sub">Дата начала отношений</label>
+    <label for="setStart" class="sub">Дата начала отношений</label>
     <input type="date" id="setStart" />
-    <label class="sub">Дата следующей встречи</label>
+    <label for="setNext" class="sub">Дата следующей встречи</label>
     <input type="date" id="setNext" />
-    <label class="sub">Секретный ключ шифрования (E2EE)</label>
-    <input type="password" id="setPass" placeholder="Общая фраза (не уходит на сервер)" />
+    <label for="setPass" class="sub">Секретный ключ шифрования (E2EE)</label>
+    <input type="password" id="setPass" placeholder="Общая фраза" autocomplete="new-password" data-lpignore="true" />
     <hr style="border-color:rgba(255,255,255,0.08); margin:12px 0">
-    <label class="sub">Supabase URL</label>
-    <input id="setSbUrl" placeholder="https://xxxx.supabase.co" />
-    <label class="sub">Supabase Anon Key</label>
-    <input id="setSbKey" placeholder="eyJ..." />
+    <label for="setSbUrl" class="sub">Supabase URL</label>
+    <input id="setSbUrl" placeholder="https://xxxx.supabase.co" autocomplete="off" data-lpignore="true" />
+    <label for="setSbKey" class="sub">Supabase Publishable / Anon Key</label>
+    <input id="setSbKey" placeholder="sb_publishable_... или eyJ..." autocomplete="off" data-lpignore="true" />
     <div id="sessionInfo" class="sub" style="margin-top:10px"></div>
     <div class="row" id="sessionActions" style="display:none">
       <button class="small" onclick="signOutUser()">Выйти из аккаунта</button>
@@ -239,7 +533,8 @@
 <div id="widgetModal" class="modal-bg">
   <div class="modal">
     <h3 style="margin-top:0">Новый трекер</h3>
-    <input id="nwTitle" placeholder="Название (напр. Выпила воды, Спорт)" />
+    <input id="nwTitle" placeholder="Название (напр. Вода, Тренировка)" data-lpignore="true" />
+    <textarea id="nwDesc" placeholder="Описание трекера..." style="min-height:48px" data-lpignore="true"></textarea>
     <select id="nwType">
       <option value="counter">Счётчик (+1 / -1)</option>
       <option value="toggle">Переключатель (Да / Нет сегодня)</option>
@@ -256,35 +551,117 @@
   </div>
 </div>
 
+<!-- Кастомное модальное подтверждение вместо confirm() -->
+<div id="confirmModal" class="modal-bg">
+  <div class="modal">
+    <h3 id="confirmTitle" style="margin-top:0">Подтверждение</h3>
+    <div id="confirmText" class="sub"></div>
+    <div class="row" style="margin-top:14px">
+      <button style="flex:1" onclick="resolveConfirm(false)">Отмена</button>
+      <button class="danger" style="flex:1" onclick="resolveConfirm(true)">Подтвердить</button>
+    </div>
+  </div>
+</div>
+
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
-const STORAGE_BUCKET = 'private-photo';
+const STORAGE_BUCKET = 'private-photos';
+const EMOJI_LIST = ['❤️', '😘', '🥺', '😂', '🫂', '🔥'];
 
 const defaultState = {
-  dates: { start: '', next: '' },
-  miss: { count: 0, last: '' },
-  sleep: { sleeping: false, since: null, lastDuration: '' },
-  status: { text: '', updated: '' },
-  cycle: { lastStart: '', length: 28, ownerId: null },
-  movies: [],
-  reminders: [],
-  photos: [], // локально: { id, path, dataUrl, date, note }
-  custom: []    // { title, type, privateEdit, ownerId, val }
+  updatedAt: 0,
+  dates: { start: '', next: '', updatedAt: 0 },
+  miss: { count: 0, lastBy: '', lastAt: '' },
+  sleep: { sleeping: false, since: null, sinceBy: '', lastDuration: '', logs: [] },
+  status: {
+    current: null,   // { id, text, desc, photoPath, photoDataUrl, by, createdAt, expiresAt, reactions: { '❤️': ['email1'] } }
+    history: []    // массив прошлых статусов
+  },
+  cycle: { lastStart: '', length: 28, ownerId: null, updatedAt: 0 },
+  movies: [],      // { id, title, desc, link, photoPath, photoDataUrl, ratings: { [userKey]: { status, score } } }
+  recipes: [],     // { id, title, desc, by }
+  games: [],       // { id, title, desc, link, photoPath, photoDataUrl, by }
+  reminders: [],   // { id, title, desc, date, done }
+  photos: [],      // { id, path, dataUrl, date, note, desc }
+  custom: []       // { title, desc, type, privateEdit, ownerId, val }
 };
 
-let state = JSON.parse(localStorage.getItem('our_space_state') || 'null') || structuredClone(defaultState);
-state.cycle = { ...defaultState.cycle, ...(state.cycle || {}) };
-state.photos = state.photos || [];
-state.custom = state.custom || [];
+function mergeState(incoming) {
+  if (!incoming || typeof incoming !== 'object') return structuredClone(defaultState);
+  const base = structuredClone(defaultState);
+  return {
+    ...base,
+    ...incoming,
+    dates: { ...base.dates, ...(incoming.dates || {}) },
+    miss: { ...base.miss, ...(incoming.miss || {}) },
+    sleep: { ...base.sleep, ...(incoming.sleep || {}), logs: incoming.sleep?.logs || [] },
+    status: {
+      current: incoming.status?.current || null,
+      history: incoming.status?.history || []
+    },
+    cycle: { ...base.cycle, ...(incoming.cycle || {}) },
+    movies: incoming.movies || [],
+    recipes: incoming.recipes || [],
+    games: incoming.games || [],
+    reminders: incoming.reminders || [],
+    photos: incoming.photos || [],
+    custom: incoming.custom || []
+  };
+}
 
+let state = mergeState(JSON.parse(localStorage.getItem('our_space_state') || 'null'));
 let cfg = JSON.parse(localStorage.getItem('our_space_cfg') || '{"pass":"","sbUrl":"","sbKey":""}');
 let sb = null;
 let currentUser = null;
 let realtimeChannel = null;
-const photoUrlCache = new Map(); // path -> objectURL
+const photoUrlCache = new Map();
+let viewerTarget = null;
+let confirmResolver = null;
+let lastImportedGithubGames = [];
+
+// === UI уведомления и подтверждения ===
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function askConfirm(title, text) {
+  return new Promise(resolve => {
+    confirmResolver = resolve;
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmText').textContent = text;
+    document.getElementById('confirmModal').classList.add('open');
+  });
+}
+
+function resolveConfirm(val) {
+  document.getElementById('confirmModal').classList.remove('open');
+  if (confirmResolver) {
+    const r = confirmResolver;
+    confirmResolver = null;
+    r(val);
+  }
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function getActorLabel() {
+  return currentUser?.email ? currentUser.email.split('@')[0] : 'Партнёр';
+}
+
+function getUserKey() {
+  return currentUser?.email || 'local_user';
+}
 
 // === Клиентское E2EE шифрование (AES-GCM 256-bit) ===
 async function getCryptoKey(pass) {
@@ -296,7 +673,6 @@ async function getCryptoKey(pass) {
   );
 }
 
-// Шифрование произвольного Uint8Array -> Uint8Array(12-byte IV + ciphertext)
 async function encryptBytes(bytes) {
   const key = await getCryptoKey(cfg.pass);
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -307,7 +683,6 @@ async function encryptBytes(bytes) {
   return out;
 }
 
-// Расшифровка Uint8Array(12-byte IV + ciphertext) -> Uint8Array
 async function decryptBytes(raw) {
   const key = await getCryptoKey(cfg.pass);
   const iv = raw.slice(0, 12);
@@ -328,16 +703,48 @@ async function decryptData(b64) {
   return JSON.parse(new TextDecoder().decode(dec));
 }
 
-// === Права редактирования по owner_id и auth.uid() ===
+// === Автоочистка просроченных статусов (12ч / 24ч) и удаление их фото ===
+async function purgeExpiredStatuses() {
+  const now = Date.now();
+  let changed = false;
+  const toRemovePaths = [];
+
+  if (state.status.current && state.status.current.expiresAt && state.status.current.expiresAt <= now) {
+    if (state.status.current.photoPath) toRemovePaths.push(state.status.current.photoPath);
+    state.status.current = null;
+    changed = true;
+  }
+
+  const keptHistory = [];
+  for (const item of (state.status.history || [])) {
+    if (item.expiresAt && item.expiresAt <= now) {
+      if (item.photoPath) toRemovePaths.push(item.photoPath);
+      changed = true;
+    } else {
+      keptHistory.push(item);
+    }
+  }
+  state.status.history = keptHistory;
+
+  if (toRemovePaths.length && sb && currentUser) {
+    await sb.storage.from(STORAGE_BUCKET).remove(toRemovePaths).catch(() => {});
+    for (const p of toRemovePaths) {
+      if (photoUrlCache.has(p)) {
+        URL.revokeObjectURL(photoUrlCache.get(p));
+        photoUrlCache.delete(p);
+      }
+    }
+  }
+  return changed;
+}
+
+// === Синхронизация с Supabase ===
 function canEditOwned(ownerId) {
   if (!ownerId) return true;
-  if (!sb || !currentUser) return true; // локальный/анонимный тест
+  if (!sb || !currentUser) return true;
   return currentUser.id === ownerId;
 }
 
-// Для таблицы `widgets` в Supabase:
-// - общие виджеты (owner_id = null) могут писать оба авторизованных пользователя
-// - личные виджеты (owner_id = uid) пишет только владелец
 async function upsertWidgetRow(id, type, payloadObj, ownerId = null) {
   if (!sb || !currentUser) return;
   const payload_enc = await encryptData(payloadObj);
@@ -351,15 +758,33 @@ async function upsertWidgetRow(id, type, payloadObj, ownerId = null) {
   if (error) throw error;
 }
 
-// Сохраняем локально + синхронизируем разбитые по правам виджеты в Supabase
-async function saveState(specificSync = null) {
-  // Не сохраняем тяжелые base64 dataUrl в localStorage, если есть путь в Storage
-  const lightPhotos = state.photos.map(p => p.path ? { id: p.id, path: p.path, date: p.date, note: p.note } : p);
-  const toStore = { ...state, photos: lightPhotos };
-  localStorage.setItem('our_space_state', JSON.stringify(toStore));
+function buildLightStateForStorage() {
+  const stripPhoto = item => {
+    if (!item) return item;
+    const copy = { ...item };
+    if (copy.path || copy.photoPath) delete copy.dataUrl;
+    return copy;
+  };
+  return {
+    ...state,
+    status: {
+      current: stripPhoto(state.status.current),
+      history: (state.status.history || []).map(stripPhoto)
+    },
+    photos: (state.photos || []).map(stripPhoto),
+    movies: (state.movies || []).map(stripPhoto),
+    games: (state.games || []).map(stripPhoto)
+  };
+}
+
+async function saveState(specificSync = null, skipPullMerge = false) {
+  await purgeExpiredStatuses();
+  state.updatedAt = Date.now();
+  const light = buildLightStateForStorage();
+  localStorage.setItem('our_space_state', JSON.stringify(light));
   render();
 
-  if (!sb || !currentUser) return;
+  if (!sb || !currentUser || skipPullMerge) return;
 
   try {
     const targets = specificSync
@@ -370,13 +795,16 @@ async function saveState(specificSync = null) {
       if (t === 'shared_bundle') {
         const sharedCustom = state.custom.filter(w => !w.privateEdit);
         await upsertWidgetRow('shared_bundle', 'bundle', {
+          updatedAt: state.updatedAt,
           dates: state.dates,
           miss: state.miss,
           sleep: state.sleep,
-          status: state.status,
-          movies: state.movies,
+          status: light.status,
+          movies: light.movies,
+          recipes: state.recipes,
+          games: light.games,
           reminders: state.reminders,
-          photos: lightPhotos,
+          photos: light.photos,
           sharedCustom
         }, null);
       } else if (t === 'cycle_widget') {
@@ -406,7 +834,6 @@ function setBadge(text, mode = 'offline') {
   if (mode === 'warn') b.classList.add('warn');
 }
 
-// === Авторизация Supabase Auth ===
 function openAuthModal() {
   document.getElementById('authError').textContent = '';
   document.getElementById('authModal').classList.add('open');
@@ -465,18 +892,34 @@ function updateAuthUI() {
 async function applyWidgetRow(row) {
   if (!row || !row.payload_enc) return;
   const data = await decryptData(row.payload_enc);
+
   if (row.id === 'shared_bundle') {
     const priv = state.custom.filter(w => w.privateEdit);
-    state.dates = data.dates || state.dates;
+    // Сохраняем локальные даты/цикл, если облачные пустые, а локальные заданы
+    const mergedDates = {
+      start: data.dates?.start || state.dates.start || '',
+      next: data.dates?.next || state.dates.next || '',
+      updatedAt: Math.max(data.dates?.updatedAt || 0, state.dates.updatedAt || 0)
+    };
+    state.dates = mergedDates;
     state.miss = data.miss || state.miss;
     state.sleep = data.sleep || state.sleep;
-    state.status = data.status || state.status;
+    state.status = {
+      current: data.status?.current || null,
+      history: data.status?.history || []
+    };
     state.movies = data.movies || [];
+    state.recipes = data.recipes || [];
+    state.games = data.games || [];
     state.reminders = data.reminders || [];
     state.photos = data.photos || [];
     state.custom = [...(data.sharedCustom || []), ...priv];
+    await purgeExpiredStatuses();
   } else if (row.id === 'cycle_widget') {
-    state.cycle = { ...data, ownerId: row.owner_id || data.ownerId || null };
+    const incomingCycle = { ...data, ownerId: row.owner_id || data.ownerId || null };
+    if (incomingCycle.lastStart) {
+      state.cycle = incomingCycle;
+    }
   } else if (row.type === 'custom_private') {
     const others = state.custom.filter(w => !(w.privateEdit && w.ownerId === row.owner_id));
     const list = (Array.isArray(data) ? data : []).map(w => ({ ...w, privateEdit: true, ownerId: row.owner_id || w.ownerId }));
@@ -499,8 +942,7 @@ async function pullCloudDataAndSubscribe() {
     try { await applyWidgetRow(r); } catch (e) { console.warn('Decrypt err:', e); }
   }
 
-  const lightPhotos = state.photos.map(p => p.path ? { id: p.id, path: p.path, date: p.date, note: p.note } : p);
-  localStorage.setItem('our_space_state', JSON.stringify({ ...state, photos: lightPhotos }));
+  localStorage.setItem('our_space_state', JSON.stringify(buildLightStateForStorage()));
   render();
   setBadge('Cloud E2EE', 'ok');
 
@@ -510,7 +952,7 @@ async function pullCloudDataAndSubscribe() {
       if (payload.new) {
         try {
           await applyWidgetRow(payload.new);
-          localStorage.setItem('our_space_state', JSON.stringify({ ...state, photos: state.photos.map(p => p.path ? { id: p.id, path: p.path, date: p.date, note: p.note } : p) }));
+          localStorage.setItem('our_space_state', JSON.stringify(buildLightStateForStorage()));
           render();
         } catch (e) { console.warn('Realtime decrypt err:', e); }
       }
@@ -545,6 +987,98 @@ async function initSupabase() {
   await pullCloudDataAndSubscribe();
 }
 
+// === Работа с фото (сжатие + шифрование + Storage) ===
+async function compressImageToJpegBlob(file, maxSize = 900, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(b => b ? resolve(b) : reject(new Error('Canvas error')), 'image/jpeg', quality);
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadEncryptedPhotoFile(file) {
+  const jpegBlob = await compressImageToJpegBlob(file);
+  const plainBytes = new Uint8Array(await jpegBlob.arrayBuffer());
+  const encBytes = await encryptBytes(plainBytes);
+
+  if (sb && currentUser) {
+    const filePath = `${currentUser.id}/${Date.now()}_${crypto.randomUUID()}.bin`;
+    const { error } = await sb.storage.from(STORAGE_BUCKET).upload(
+      filePath,
+      new Blob([encBytes], { type: 'application/octet-stream' }),
+      { upsert: false }
+    );
+    if (error) throw error;
+    const url = URL.createObjectURL(jpegBlob);
+    photoUrlCache.set(filePath, url);
+    return { path: filePath, dataUrl: null, url };
+  }
+
+  const dataUrl = await new Promise(res => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.readAsDataURL(jpegBlob);
+  });
+  return { path: null, dataUrl, url: dataUrl };
+}
+
+async function ensurePhotoUrl(photoPath, fallbackDataUrl) {
+  if (fallbackDataUrl) return fallbackDataUrl;
+  if (!photoPath) return '';
+  if (photoUrlCache.has(photoPath)) return photoUrlCache.get(photoPath);
+  if (!sb || !currentUser) return '';
+  try {
+    const { data: blob, error } = await sb.storage.from(STORAGE_BUCKET).download(photoPath);
+    if (error) throw error;
+    const encBytes = new Uint8Array(await blob.arrayBuffer());
+    const decBytes = await decryptBytes(encBytes);
+    const url = URL.createObjectURL(new Blob([decBytes], { type: 'image/jpeg' }));
+    photoUrlCache.set(photoPath, url);
+    return url;
+  } catch (e) {
+    console.warn('Photo download error:', e);
+    return '';
+  }
+}
+
+async function openPhotoViewer(title, desc, src, deleteCallback = null) {
+  document.getElementById('viewerTitle').textContent = title || 'Фото';
+  document.getElementById('viewerDesc').textContent = desc || '';
+  document.getElementById('viewerImg').src = src || '';
+  const delBtn = document.getElementById('viewerDeleteBtn');
+  if (deleteCallback) {
+    delBtn.style.display = 'inline-block';
+    viewerTarget = deleteCallback;
+  } else {
+    delBtn.style.display = 'none';
+    viewerTarget = null;
+  }
+  document.getElementById('photoViewerModal').classList.add('open');
+}
+
+async function confirmDeleteViewerPhoto() {
+  if (!viewerTarget) return;
+  const ok = await askConfirm('Удалить фото?', 'Фото будет удалено без возможности восстановления.');
+  if (!ok) return;
+  const fn = viewerTarget;
+  viewerTarget = null;
+  closeModal('photoViewerModal');
+  await fn();
+}
+
 // === Рендер ===
 function daysBetween(d1, d2) {
   return Math.floor((d2 - d1) / 86400000);
@@ -552,8 +1086,10 @@ function daysBetween(d1, d2) {
 
 function render() {
   const now = new Date();
+
+  // Даты
   if (state.dates.start) {
-    const s = new Date(state.dates.start);
+    const s = new Date(state.dates.start + 'T00:00:00');
     document.getElementById('daysTogether').textContent = Math.max(0, daysBetween(s, now)) + ' д';
     document.getElementById('sinceLabel').textContent = 'с ' + state.dates.start;
   } else {
@@ -562,7 +1098,7 @@ function render() {
   }
 
   if (state.dates.next) {
-    const n = new Date(state.dates.next);
+    const n = new Date(state.dates.next + 'T00:00:00');
     const left = Math.ceil((n - now) / 86400000);
     document.getElementById('daysLeft').textContent = left >= 0 ? left + ' д' : 'сегодня!';
     document.getElementById('nextLabel').textContent = state.dates.next;
@@ -571,35 +1107,324 @@ function render() {
     document.getElementById('nextLabel').textContent = 'дата не задана';
   }
 
-  document.getElementById('missCount').textContent = state.miss.count;
+  // Статус
+  renderStatusBox();
+
+  // Скучаю
+  document.getElementById('missCount').textContent = state.miss.count || 0;
+  document.getElementById('missInfo').textContent = state.miss.lastBy
+    ? `Последний раз нажал(а): ${state.miss.lastBy} в ${state.miss.lastAt}`
+    : 'Пока никто не нажимал';
+
+  // Сон
   const sbBtn = document.getElementById('sleepBtn');
   sbBtn.textContent = state.sleep.sleeping ? '☀️ Проснулся(ась)' : '🌙 Ложусь спать';
-  let ev = [];
-  if (state.miss.last) ev.push('Скучаю: ' + state.miss.last);
-  if (state.sleep.sleeping && state.sleep.since) ev.push('Спит с ' + new Date(state.sleep.since).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}));
-  else if (state.sleep.lastDuration) ev.push('Последний сон: ' + state.sleep.lastDuration);
-  document.getElementById('lastEvents').textContent = ev.join(' • ') || 'Пока нет событий';
-  document.getElementById('currentStatus').textContent = state.status.text ? `Сейчас: «${state.status.text}» (${state.status.updated})` : '';
+  if (state.sleep.sleeping && state.sleep.since) {
+    const t = new Date(state.sleep.since).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('sleepLiveInfo').textContent = `${state.sleep.sinceBy || 'Партнёр'} спит с ${t}`;
+  } else if (state.sleep.lastDuration) {
+    document.getElementById('sleepLiveInfo').textContent = `Последний сон: ${state.sleep.lastDuration}`;
+  } else {
+    document.getElementById('sleepLiveInfo').textContent = 'Сон не активен';
+  }
+  renderSleepStatsAndLogs();
 
-  // Цикл и проверка прав владельца
+  // Цикл
   const cycleAllowed = canEditOwned(state.cycle.ownerId);
   document.getElementById('cycleDate').disabled = !cycleAllowed;
   document.getElementById('cycleLen').disabled = !cycleAllowed;
   document.getElementById('cycleSaveBtn').disabled = !cycleAllowed;
-  document.getElementById('cycleLockLabel').textContent = cycleAllowed ? '🔐 владелец' : '🔒 только чтение';
+  document.getElementById('cycleLockLabel').textContent = cycleAllowed ? 'владелец' : 'только чтение';
 
   if (state.cycle.lastStart) {
-    const last = new Date(state.cycle.lastStart);
+    const last = new Date(state.cycle.lastStart + 'T00:00:00');
     const len = Number(state.cycle.length) || 28;
     const next = new Date(last.getTime() + len * 86400000);
     const day = daysBetween(last, now) + 1;
     const left = Math.ceil((next - now) / 86400000);
-    document.getElementById('cycleView').textContent = `День цикла: ${day} • след. примерно ${next.toLocaleDateString()} (через ${left} д)`;
+    document.getElementById('cycleView').textContent = `День цикла: ${day} • след. ~${next.toLocaleDateString()} (через ${left} д)`;
     document.getElementById('cycleDate').value = state.cycle.lastStart;
     document.getElementById('cycleLen').value = len;
   }
 
   // Пользовательские трекеры
+  renderCustomWidgets();
+
+  // Фото
+  renderPhotos();
+
+  // Медиа: рецепты, фильмы, игры
+  renderRecipes();
+  renderMovies();
+  renderGames();
+
+  // Напоминания
+  renderReminders();
+}
+
+// === Статус и реакции ===
+function renderStatusBox() {
+  const box = document.getElementById('statusBox');
+  const cur = state.status.current;
+  if (!cur) {
+    box.innerHTML = '<div class="sub">Активного статуса нет</div>';
+    return;
+  }
+  const leftHours = Math.max(0, Math.ceil(((cur.expiresAt || 0) - Date.now()) / 3600000));
+  const createdTime = cur.createdAt ? new Date(cur.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+  const me = getUserKey();
+  const reactions = cur.reactions || {};
+
+  let html = `
+    <div style="font-size:16px; font-weight:600">${escapeHtml(cur.text)}</div>
+    <div class="sub">от ${escapeHtml(cur.by || 'Партнёр')} • ${createdTime} • исчезнет через ~${leftHours}ч</div>
+    ${cur.desc ? `<div class="sub" style="color:var(--text)">${escapeHtml(cur.desc)}</div>` : ''}
+    <div id="curStatusPhotoSlot"></div>
+    <div class="reactions">
+      ${EMOJI_LIST.map(em => {
+        const users = reactions[em] || [];
+        const active = users.includes(me);
+        return `<button class="react-btn ${active ? 'active' : ''}" onclick="toggleStatusReaction('${em}')">${em} ${users.length || ''}</button>`;
+      }).join('')}
+    </div>
+  `;
+  box.innerHTML = html;
+
+  if (cur.photoPath || cur.photoDataUrl) {
+    ensurePhotoUrl(cur.photoPath, cur.photoDataUrl).then(url => {
+      const slot = document.getElementById('curStatusPhotoSlot');
+      if (!slot || !url) return;
+      slot.innerHTML = `<img src="${url}" class="status-photo" alt="Фото статуса" />`;
+      slot.querySelector('img').onclick = () => openPhotoViewer(cur.text, cur.desc || '', url, null);
+    });
+  }
+}
+
+async function postStatus() {
+  const text = document.getElementById('statusInput').value.trim();
+  const desc = document.getElementById('statusDesc').value.trim();
+  const ttlHours = Number(document.getElementById('statusTtl').value) || 24;
+  const fileInput = document.getElementById('statusPhotoFile');
+  const file = fileInput.files[0];
+
+  if (!text && !file) {
+    showToast('Введи текст статуса или выбери фото');
+    return;
+  }
+
+  const btn = document.getElementById('postStatusBtn');
+  btn.disabled = true;
+  try {
+    let photoPath = null;
+    let photoDataUrl = null;
+    if (file) {
+      const up = await uploadEncryptedPhotoFile(file);
+      photoPath = up.path;
+      photoDataUrl = up.dataUrl;
+    }
+
+    if (state.status.current) {
+      state.status.history = state.status.history || [];
+      state.status.history.unshift(state.status.current);
+      state.status.history = state.status.history.slice(0, 30);
+    }
+
+    const now = Date.now();
+    state.status.current = {
+      id: String(now),
+      text: text || 'Фото-статус',
+      desc,
+      photoPath,
+      photoDataUrl,
+      by: getActorLabel(),
+      createdAt: now,
+      expiresAt: now + ttlHours * 3600000,
+      reactions: {}
+    };
+
+    document.getElementById('statusInput').value = '';
+    document.getElementById('statusDesc').value = '';
+    fileInput.value = '';
+    await saveState('shared_bundle');
+    showToast('Статус обновлён');
+  } catch (e) {
+    showToast('Ошибка: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function toggleStatusReaction(emoji) {
+  if (!state.status.current) return;
+  const me = getUserKey();
+  state.status.current.reactions = state.status.current.reactions || {};
+  const list = state.status.current.reactions[emoji] || [];
+  if (list.includes(me)) {
+    state.status.current.reactions[emoji] = list.filter(x => x !== me);
+  } else {
+    state.status.current.reactions[emoji] = [...list, me];
+  }
+  await saveState('shared_bundle');
+}
+
+async function openStatusHistory() {
+  await purgeExpiredStatuses();
+  const listEl = document.getElementById('statusHistoryList');
+  const hist = state.status.history || [];
+  if (!hist.length) {
+    listEl.innerHTML = '<div class="sub">История пуста</div>';
+  } else {
+    listEl.innerHTML = hist.map(h => {
+      const t = h.createdAt ? new Date(h.createdAt).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+      return `<div class="item">
+        <div><strong>${escapeHtml(h.text)}</strong> <span class="sub">(${escapeHtml(h.by || '')}, ${t})</span></div>
+        ${h.desc ? `<div class="sub">${escapeHtml(h.desc)}</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('statusHistoryModal').classList.add('open');
+}
+
+// === Скучаю и Сон ===
+async function sendMiss() {
+  state.miss.count = (Number(state.miss.count) || 0) + 1;
+  state.miss.lastBy = getActorLabel();
+  state.miss.lastAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  await saveState('shared_bundle');
+  showToast('Отправлено: я скучаю 💓');
+}
+
+async function toggleSleep() {
+  const actor = getActorLabel();
+  if (!state.sleep.sleeping) {
+    state.sleep.sleeping = true;
+    state.sleep.since = Date.now();
+    state.sleep.sinceBy = actor;
+  } else {
+    const mins = Math.max(1, Math.round((Date.now() - (state.sleep.since || Date.now())) / 60000));
+    const hoursNum = Number((mins / 60).toFixed(1));
+    state.sleep.lastDuration = `${Math.floor(mins / 60)}ч ${mins % 60}м (${actor})`;
+    state.sleep.logs = state.sleep.logs || [];
+    state.sleep.logs.unshift({
+      date: new Date().toISOString().slice(0, 10),
+      hours: hoursNum,
+      by: state.sleep.sinceBy || actor,
+      note: 'Трекер отбоя/подъёма'
+    });
+    state.sleep.sleeping = false;
+    state.sleep.since = null;
+    state.sleep.sinceBy = '';
+  }
+  await saveState('shared_bundle');
+}
+
+async function addSleepLog() {
+  const date = document.getElementById('sleepDateInput').value || new Date().toISOString().slice(0, 10);
+  const hours = Number(document.getElementById('sleepHoursInput').value);
+  const note = document.getElementById('sleepNoteInput').value.trim();
+  if (!hours || hours <= 0 || hours > 24) {
+    showToast('Укажи часы сна от 0.5 до 24');
+    return;
+  }
+  state.sleep.logs = state.sleep.logs || [];
+  state.sleep.logs.unshift({ date, hours, by: getActorLabel(), note });
+  state.sleep.logs = state.sleep.logs.slice(0, 40);
+  document.getElementById('sleepHoursInput').value = '';
+  document.getElementById('sleepNoteInput').value = '';
+  await saveState('shared_bundle');
+  showToast('Запись сна сохранена');
+}
+
+function renderSleepStatsAndLogs() {
+  const logs = state.sleep.logs || [];
+  const statsEl = document.getElementById('sleepStatsBox');
+  const listEl = document.getElementById('sleepLogsList');
+
+  if (!logs.length) {
+    statsEl.textContent = 'Статистика сна появится после записей';
+    listEl.innerHTML = '';
+    return;
+  }
+
+  const avgAll = (logs.reduce((acc, x) => acc + (Number(x.hours) || 0), 0) / logs.length).toFixed(1);
+  const byPartner = {};
+  for (const x of logs) {
+    const k = x.by || 'Партнёр';
+    byPartner[k] = byPartner[k] || [];
+    byPartner[k].push(Number(x.hours) || 0);
+  }
+  const partnerSummary = Object.entries(byPartner)
+    .map(([name, arr]) => `${name}: ср. ${(arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1)}ч (${arr.length} зап.)`)
+    .join(' • ');
+
+  const shortSleepCount = logs.filter(x => Number(x.hours) < 6.5).length;
+  const corrText = logs.length >= 2
+    ? `Корреляция: записей <6.5ч — ${shortSleepCount} из ${logs.length}; нажатий «скучаю» всего — ${state.miss.count || 0}.`
+    : 'Добавь ещё запись для оценки корреляции.';
+
+  statsEl.innerHTML = `<strong>Общее среднее: ${avgAll}ч</strong> • ${escapeHtml(partnerSummary)}<br>${escapeHtml(corrText)}`;
+
+  listEl.innerHTML = logs.slice(0, 5).map((l, idx) =>
+    `<div class="item">
+      <div class="item-top">
+        <span><strong>${l.hours}ч</strong> • <span class="sub">${escapeHtml(l.date)} • ${escapeHtml(l.by || '')}</span></span>
+        <button class="small" onclick="deleteSleepLog(${idx})">×</button>
+      </div>
+      ${l.note ? `<div class="sub">${escapeHtml(l.note)}</div>` : ''}
+    </div>`
+  ).join('');
+}
+
+async function deleteSleepLog(idx) {
+  state.sleep.logs.splice(idx, 1);
+  await saveState('shared_bundle');
+}
+
+// === Цикл и пользовательские трекеры ===
+async function saveCycle() {
+  if (!canEditOwned(state.cycle.ownerId)) {
+    showToast('Этот трекер принадлежит другому аккаунту');
+    return;
+  }
+  const lastStart = document.getElementById('cycleDate').value;
+  if (!lastStart) {
+    showToast('Выбери дату');
+    return;
+  }
+  state.cycle = {
+    lastStart,
+    length: Number(document.getElementById('cycleLen').value) || 28,
+    ownerId: state.cycle.ownerId || (currentUser ? currentUser.id : null),
+    updatedAt: Date.now()
+  };
+  await saveState('cycle_widget');
+  showToast('Цикл сохранён');
+}
+
+function openNewWidget() { document.getElementById('widgetModal').classList.add('open'); }
+
+async function createWidget() {
+  const title = document.getElementById('nwTitle').value.trim();
+  const desc = document.getElementById('nwDesc').value.trim();
+  if (!title) return showToast('Введите название трекера');
+  const privateEdit = document.getElementById('nwPrivateEdit').checked;
+  const ownerId = privateEdit ? (currentUser ? currentUser.id : 'local-owner') : null;
+  state.custom.push({
+    title,
+    desc,
+    type: document.getElementById('nwType').value,
+    privateEdit,
+    ownerId,
+    val: 0
+  });
+  document.getElementById('nwTitle').value = '';
+  document.getElementById('nwDesc').value = '';
+  document.getElementById('nwPrivateEdit').checked = false;
+  closeModal('widgetModal');
+  await saveState(privateEdit ? 'private_custom' : 'shared_bundle');
+}
+
+function renderCustomWidgets() {
   const cw = document.getElementById('customWidgets');
   cw.innerHTML = '';
   state.custom.forEach((w, i) => {
@@ -608,259 +1433,28 @@ function render() {
     const allowed = canEditOwned(w.ownerId);
     const lock = w.privateEdit ? (allowed ? '🔐' : '🔒') : '';
     const dis = allowed ? '' : 'disabled';
+    const descHtml = w.desc ? `<div class="sub">${escapeHtml(w.desc)}</div>` : '';
+
     if (w.type === 'counter') {
-      div.innerHTML = `<h3>${escapeHtml(w.title)} <span>${lock}</span></h3><div class="big">${w.val || 0}</div>
+      div.innerHTML = `<h3>${escapeHtml(w.title)} <span>${lock}</span></h3>${descHtml}<div class="big">${w.val || 0}</div>
         <div class="row"><button class="small" ${dis} onclick="updCustom(${i},-1)">−</button>
         <button class="small primary" ${dis} onclick="updCustom(${i},1)">+1</button>
         <button class="small" ${dis} onclick="delCustom(${i})">×</button></div>`;
     } else if (w.type === 'toggle') {
-      div.innerHTML = `<h3>${escapeHtml(w.title)} <span>${lock}</span></h3>
+      div.innerHTML = `<h3>${escapeHtml(w.title)} <span>${lock}</span></h3>${descHtml}
         <button class="small ${w.val ? 'primary' : ''}" style="width:100%" ${dis} onclick="togCustom(${i})">${w.val ? '✅ Выполнено' : 'Отметить'}</button>
         <button class="small" style="margin-top:6px;width:100%" ${dis} onclick="delCustom(${i})">Удалить</button>`;
     } else {
-      div.innerHTML = `<h3>${escapeHtml(w.title)} <span>${lock}</span></h3><div class="sub" style="color:var(--text)">${escapeHtml(w.val || '—')}</div>
+      div.innerHTML = `<h3>${escapeHtml(w.title)} <span>${lock}</span></h3>${descHtml}<div class="sub" style="color:var(--text)">${escapeHtml(w.val || '—')}</div>
         <div class="row"><button class="small" ${dis} onclick="editCustomText(${i})">Изменить</button>
         <button class="small" ${dis} onclick="delCustom(${i})">×</button></div>`;
     }
     cw.appendChild(div);
   });
-
-  // Фильмы
-  const ml = document.getElementById('moviesList');
-  ml.innerHTML = state.movies.map((m, i) =>
-    `<div class="item ${m.done ? 'done' : ''}">
-      <span onclick="toggleMovie(${i})" style="flex:1;cursor:pointer">${m.done ? '✅ ' : '🍿 '}${escapeHtml(m.title)}</span>
-      <button class="small" onclick="delMovie(${i})">×</button>
-    </div>`
-  ).join('') || '<div class="sub">Список пуст</div>';
-
-  // Напоминания
-  const rl = document.getElementById('remList');
-  rl.innerHTML = state.reminders.map((r, i) =>
-    `<div class="item ${r.done ? 'done' : ''}">
-      <span onclick="toggleRem(${i})" style="flex:1;cursor:pointer">${r.done ? '✅ ' : '• '}${escapeHtml(r.title)} <small style="color:var(--muted)">${escapeHtml(r.date || '')}</small></span>
-      <button class="small" onclick="delRem(${i})">×</button>
-    </div>`
-  ).join('') || '<div class="sub">Нет напоминаний</div>';
-
-  // Фото
-  renderPhotos();
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-function renderPhotos() {
-  const pg = document.getElementById('photosGrid');
-  pg.innerHTML = '';
-  state.photos.forEach((p, i) => {
-    const box = document.createElement('div');
-    box.className = 'photo-box';
-    const src = p.dataUrl || (p.path ? photoUrlCache.get(p.path) : null);
-
-    if (src) {
-      const img = document.createElement('img');
-      img.src = src;
-      img.onclick = () => deletePhoto(i);
-      box.appendChild(img);
-    } else {
-      const ph = document.createElement('div');
-      ph.className = 'photo-placeholder';
-      ph.textContent = p.path ? '🔒 Загрузка...' : 'Нет фото';
-      ph.onclick = () => loadEncryptedPhoto(p);
-      box.appendChild(ph);
-      if (p.path && sb && currentUser) {
-        loadEncryptedPhoto(p);
-      }
-    }
-
-    const meta = document.createElement('div');
-    meta.className = 'meta';
-    meta.textContent = `${p.date || ''} ${p.note || ''}`.trim();
-    box.appendChild(meta);
-    pg.appendChild(box);
-  });
-}
-
-// Скачивание и расшифровка фото из Supabase Storage
-async function loadEncryptedPhoto(photoObj) {
-  if (!photoObj.path || !sb || !currentUser || photoUrlCache.has(photoObj.path)) return;
-  try {
-    const { data: blob, error } = await sb.storage.from(STORAGE_BUCKET).download(photoObj.path);
-    if (error) throw error;
-    const encBytes = new Uint8Array(await blob.arrayBuffer());
-    const decBytes = await decryptBytes(encBytes);
-    const url = URL.createObjectURL(new Blob([decBytes], { type: 'image/jpeg' }));
-    photoUrlCache.set(photoObj.path, url);
-    renderPhotos();
-  } catch (e) {
-    console.warn('Photo decrypt/download err:', e);
-  }
-}
-
-// Сжатие, шифрование и загрузка фото в Supabase Storage
-async function addPhoto() {
-  const fileInput = document.getElementById('photoFile');
-  const file = fileInput.files[0];
-  if (!file) return alert('Выбери фото');
-
-  const btn = document.getElementById('addPhotoBtn');
-  btn.disabled = true;
-  btn.textContent = 'Шифрую...';
-
-  try {
-    const jpegBlob = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement('canvas');
-          const max = 900;
-          const scale = Math.min(1, max / Math.max(img.width, img.height));
-          c.width = Math.round(img.width * scale);
-          c.height = Math.round(img.height * scale);
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          c.toBlob(b => b ? resolve(b) : reject(new Error('Canvas error')), 'image/jpeg', 0.72);
-        };
-        img.onerror = reject;
-        img.src = e.target.result;
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-
-    const plainBytes = new Uint8Array(await jpegBlob.arrayBuffer());
-    const encBytes = await encryptBytes(plainBytes);
-    const dateVal = document.getElementById('photoDate').value || new Date().toISOString().slice(0, 10);
-    const noteVal = document.getElementById('photoNote').value.trim();
-
-    if (sb && currentUser) {
-      const filePath = `${currentUser.id}/${Date.now()}_${crypto.randomUUID()}.bin`;
-      const { error } = await sb.storage.from(STORAGE_BUCKET).upload(filePath, new Blob([encBytes], { type: 'application/octet-stream' }), {
-        upsert: false
-      });
-      if (error) throw error;
-
-      const localUrl = URL.createObjectURL(jpegBlob);
-      photoUrlCache.set(filePath, localUrl);
-      state.photos.unshift({ id: filePath, path: filePath, date: dateVal, note: noteVal });
-      fileInput.value = '';
-      document.getElementById('photoNote').value = '';
-      await saveState('shared_bundle');
-    } else {
-      // Локальный fallback если Supabase не подключен
-      const dataUrl = await new Promise(res => {
-        const r = new FileReader();
-        r.onload = () => res(r.result);
-        r.readAsDataURL(jpegBlob);
-      });
-      state.photos.unshift({ id: String(Date.now()), path: null, dataUrl, date: dateVal, note: noteVal });
-      fileInput.value = '';
-      document.getElementById('photoNote').value = '';
-      await saveState();
-    }
-  } catch (e) {
-    alert('Ошибка загрузки фото: ' + e.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Зашифровать и загрузить';
-  }
-}
-
-async function deletePhoto(i) {
-  if (!confirm('Удалить фото?')) return;
-  const p = state.photos[i];
-  if (p?.path && sb && currentUser) {
-    await sb.storage.from(STORAGE_BUCKET).remove([p.path]).catch(() => {});
-    if (photoUrlCache.has(p.path)) {
-      URL.revokeObjectURL(photoUrlCache.get(p.path));
-      photoUrlCache.delete(p.path);
-    }
-  }
-  state.photos.splice(i, 1);
-  await saveState('shared_bundle');
-}
-
-// === Действия ===
-function sendMiss() {
-  state.miss.count++;
-  state.miss.last = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-  saveState('shared_bundle');
-}
-function toggleSleep() {
-  if (!state.sleep.sleeping) {
-    state.sleep.sleeping = true;
-    state.sleep.since = Date.now();
-  } else {
-    const mins = Math.max(1, Math.round((Date.now() - state.sleep.since) / 60000));
-    state.sleep.lastDuration = `${Math.floor(mins/60)}ч ${mins%60}м`;
-    state.sleep.sleeping = false;
-    state.sleep.since = null;
-  }
-  saveState('shared_bundle');
-}
-function saveStatus() {
-  const v = document.getElementById('statusInput').value.trim();
-  if (!v) return;
-  state.status = { text: v, updated: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) };
-  document.getElementById('statusInput').value = '';
-  saveState('shared_bundle');
-}
-function saveCycle() {
-  if (!canEditOwned(state.cycle.ownerId)) return alert('Этот трекер принадлежит другому аккаунту.');
-  state.cycle = {
-    lastStart: document.getElementById('cycleDate').value,
-    length: Number(document.getElementById('cycleLen').value) || 28,
-    ownerId: state.cycle.ownerId || (currentUser ? currentUser.id : null)
-  };
-  saveState('cycle_widget');
-}
-function addMovie() {
-  const v = document.getElementById('movieInput').value.trim();
-  if (!v) return;
-  state.movies.push({ title: v, done: false });
-  document.getElementById('movieInput').value = '';
-  saveState('shared_bundle');
-}
-function toggleMovie(i) { state.movies[i].done = !state.movies[i].done; saveState('shared_bundle'); }
-function delMovie(i) { state.movies.splice(i, 1); saveState('shared_bundle'); }
-function pickRandomMovie() {
-  const left = state.movies.filter(m => !m.done);
-  if (!left.length) return alert('Нет непросмотренных фильмов!');
-  alert('Сегодня смотрим: ' + left[Math.floor(Math.random() * left.length)].title);
-}
-function addReminder() {
-  const v = document.getElementById('remInput').value.trim();
-  if (!v) return;
-  state.reminders.push({ title: v, date: document.getElementById('remDate').value, done: false });
-  document.getElementById('remInput').value = '';
-  saveState('shared_bundle');
-}
-function toggleRem(i) { state.reminders[i].done = !state.reminders[i].done; saveState('shared_bundle'); }
-function delRem(i) { state.reminders.splice(i, 1); saveState('shared_bundle'); }
-
-// === Конструктор трекеров ===
-function openNewWidget() { document.getElementById('widgetModal').classList.add('open'); }
-function createWidget() {
-  const title = document.getElementById('nwTitle').value.trim();
-  if (!title) return;
-  const privateEdit = document.getElementById('nwPrivateEdit').checked;
-  const ownerId = privateEdit ? (currentUser ? currentUser.id : 'local-owner') : null;
-  state.custom.push({
-    title,
-    type: document.getElementById('nwType').value,
-    privateEdit,
-    ownerId,
-    val: 0
-  });
-  document.getElementById('nwTitle').value = '';
-  document.getElementById('nwPrivateEdit').checked = false;
-  closeModal('widgetModal');
-  saveState(privateEdit ? 'private_custom' : 'shared_bundle');
-}
 function syncCustomItem(i) {
-  saveState(state.custom[i]?.privateEdit ? 'private_custom' : 'shared_bundle');
+  return saveState(state.custom[i]?.privateEdit ? 'private_custom' : 'shared_bundle');
 }
 function updCustom(i, d) {
   if (!canEditOwned(state.custom[i].ownerId)) return;
@@ -877,13 +1471,447 @@ function editCustomText(i) {
   const t = prompt('Новое значение:', state.custom[i].val || '');
   if (t !== null) { state.custom[i].val = t; syncCustomItem(i); }
 }
-function delCustom(i) {
+async function delCustom(i) {
   if (!canEditOwned(state.custom[i].ownerId)) return;
-  if (confirm('Удалить трекер?')) {
-    const wasPriv = state.custom[i].privateEdit;
-    state.custom.splice(i, 1);
-    saveState(wasPriv ? 'private_custom' : 'shared_bundle');
+  const ok = await askConfirm('Удалить трекер?', `Удалить «${state.custom[i].title}»?`);
+  if (!ok) return;
+  const wasPriv = state.custom[i].privateEdit;
+  state.custom.splice(i, 1);
+  await saveState(wasPriv ? 'private_custom' : 'shared_bundle');
+}
+
+// === Галерея фото ===
+function renderPhotos() {
+  const pg = document.getElementById('photosGrid');
+  pg.innerHTML = '';
+  (state.photos || []).forEach((p, i) => {
+    const box = document.createElement('div');
+    box.className = 'photo-box';
+    const ph = document.createElement('div');
+    ph.className = 'photo-placeholder';
+    ph.textContent = '🔒 Загрузка...';
+    box.appendChild(ph);
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = `${p.date || ''} ${p.note || ''}`.trim();
+    box.appendChild(meta);
+
+    ensurePhotoUrl(p.path, p.dataUrl).then(url => {
+      if (!url) {
+        ph.textContent = 'Нет фото';
+        return;
+      }
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = p.note || 'Фото';
+      ph.replaceWith(img);
+      box.onclick = () => openPhotoViewer(
+        `${p.date || ''} ${p.note || 'Фото'}`.trim(),
+        p.desc || '',
+        url,
+        async () => {
+          if (p.path && sb && currentUser) {
+            await sb.storage.from(STORAGE_BUCKET).remove([p.path]).catch(() => {});
+            if (photoUrlCache.has(p.path)) {
+              URL.revokeObjectURL(photoUrlCache.get(p.path));
+              photoUrlCache.delete(p.path);
+            }
+          }
+          state.photos.splice(i, 1);
+          await saveState('shared_bundle');
+          showToast('Фото удалено');
+        }
+      );
+    });
+
+    pg.appendChild(box);
+  });
+}
+
+async function addPhoto() {
+  const fileInput = document.getElementById('photoFile');
+  const file = fileInput.files[0];
+  if (!file) return showToast('Выбери фото');
+
+  const btn = document.getElementById('addPhotoBtn');
+  btn.disabled = true;
+  btn.textContent = 'Шифрую...';
+
+  try {
+    const up = await uploadEncryptedPhotoFile(file);
+    const dateVal = document.getElementById('photoDate').value || new Date().toISOString().slice(0, 10);
+    const noteVal = document.getElementById('photoNote').value.trim();
+    const descVal = document.getElementById('photoDesc').value.trim();
+
+    state.photos.unshift({
+      id: up.path || String(Date.now()),
+      path: up.path,
+      dataUrl: up.dataUrl,
+      date: dateVal,
+      note: noteVal,
+      desc: descVal
+    });
+
+    fileInput.value = '';
+    document.getElementById('photoNote').value = '';
+    document.getElementById('photoDesc').value = '';
+    await saveState('shared_bundle');
+    showToast('Фото загружено');
+  } catch (e) {
+    showToast('Ошибка: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Зашифровать и загрузить';
   }
+}
+
+// === Медиа: Рецепты, Фильмы, Игры ===
+function switchMediaTab(name) {
+  ['recipes', 'movies', 'games'].forEach(k => {
+    document.getElementById('subtab-' + k).classList.toggle('active', k === name);
+    document.getElementById('media-' + k).style.display = (k === name) ? 'block' : 'none';
+  });
+}
+
+// Рецепты
+async function addRecipe() {
+  const title = document.getElementById('recipeTitle').value.trim();
+  const desc = document.getElementById('recipeBody').value.trim();
+  if (!title) return showToast('Введи название рецепта');
+  state.recipes.unshift({ id: String(Date.now()), title, desc, by: getActorLabel() });
+  document.getElementById('recipeTitle').value = '';
+  document.getElementById('recipeBody').value = '';
+  await saveState('shared_bundle');
+  showToast('Рецепт добавлен');
+}
+
+function renderRecipes() {
+  const el = document.getElementById('recipesList');
+  if (!state.recipes.length) {
+    el.innerHTML = '<div class="sub">Рецептов пока нет</div>';
+    return;
+  }
+  el.innerHTML = state.recipes.map((r, i) =>
+    `<div class="item">
+      <div class="item-top">
+        <strong>🍳 ${escapeHtml(r.title)}</strong>
+        <button class="small" onclick="delRecipe(${i})">×</button>
+      </div>
+      ${r.desc ? `<div class="sub" style="color:var(--text); white-space:pre-line">${escapeHtml(r.desc)}</div>` : ''}
+      <div class="sub">Добавил(а): ${escapeHtml(r.by || '')}</div>
+    </div>`
+  ).join('');
+}
+
+async function delRecipe(i) {
+  if (!await askConfirm('Удалить рецепт?', `Удалить «${state.recipes[i].title}»?`)) return;
+  state.recipes.splice(i, 1);
+  await saveState('shared_bundle');
+}
+
+// Фильмы
+async function addMovie() {
+  const title = document.getElementById('movieTitle').value.trim();
+  const link = document.getElementById('movieLink').value.trim();
+  const desc = document.getElementById('movieDesc').value.trim();
+  const fileInput = document.getElementById('moviePhotoFile');
+  const file = fileInput.files[0];
+
+  if (!title) return showToast('Введи название фильма');
+
+  const btn = document.getElementById('addMovieBtn');
+  btn.disabled = true;
+  try {
+    let photoPath = null, photoDataUrl = null;
+    if (file) {
+      const up = await uploadEncryptedPhotoFile(file);
+      photoPath = up.path;
+      photoDataUrl = up.dataUrl;
+    }
+    const me = getUserKey();
+    state.movies.unshift({
+      id: String(Date.now()),
+      title,
+      link,
+      desc,
+      photoPath,
+      photoDataUrl,
+      ratings: { [me]: { status: 'хочу посмотреть', score: '' } }
+    });
+    document.getElementById('movieTitle').value = '';
+    document.getElementById('movieLink').value = '';
+    document.getElementById('movieDesc').value = '';
+    fileInput.value = '';
+    await saveState('shared_bundle');
+    showToast('Фильм добавлен');
+  } catch (e) {
+    showToast('Ошибка: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function updateMovieRating(i, field, val) {
+  const me = getUserKey();
+  state.movies[i].ratings = state.movies[i].ratings || {};
+  state.movies[i].ratings[me] = {
+    status: 'хочу посмотреть',
+    score: '',
+    ...(state.movies[i].ratings[me] || {}),
+    [field]: val
+  };
+  await saveState('shared_bundle');
+}
+
+function renderMovies() {
+  const el = document.getElementById('moviesList');
+  if (!state.movies.length) {
+    el.innerHTML = '<div class="sub">Список фильмов пуст</div>';
+    return;
+  }
+  const me = getUserKey();
+  el.innerHTML = '';
+  state.movies.forEach((m, i) => {
+    const ratings = m.ratings || {};
+    const myR = ratings[me] || { status: 'хочу посмотреть', score: '' };
+    const otherEntries = Object.entries(ratings).filter(([k]) => k !== me);
+    const otherSummary = otherEntries.map(([k, r]) =>
+      `${k.split('@')[0]}: ${r.status || ''}${r.score ? ` (${r.score}/10)` : ''}`
+    ).join(' • ');
+
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
+      <div class="item-top">
+        <div class="row" style="margin:0; align-items:flex-start; flex:1">
+          <span class="movie-thumb-slot"></span>
+          <div style="flex:1">
+            <strong>🎬 ${escapeHtml(m.title)}</strong>
+            ${m.desc ? `<div class="sub" style="color:var(--text)">${escapeHtml(m.desc)}</div>` : ''}
+            ${m.link ? `<div class="sub"><a href="${escapeHtml(m.link)}" target="_blank" rel="noopener" style="color:var(--accent-2)">Открыть ссылку ↗</a></div>` : ''}
+          </div>
+        </div>
+        <button class="small" onclick="delMovie(${i})">×</button>
+      </div>
+      <div class="row wrap" style="margin-top:4px">
+        <select style="flex:1; min-width:140px; margin-top:0; padding:6px 8px; font-size:12px" onchange="updateMovieRating(${i}, 'status', this.value)">
+          <option value="хочу посмотреть" ${myR.status === 'хочу посмотреть' ? 'selected' : ''}>Хочу посмотреть</option>
+          <option value="просмотрено" ${myR.status === 'просмотрено' ? 'selected' : ''}>Просмотрено</option>
+          <option value="не хочу смотреть" ${myR.status === 'не хочу смотреть' ? 'selected' : ''}>Не хочу смотреть</option>
+        </select>
+        <input type="number" min="1" max="10" placeholder="Оценка 1-10" value="${escapeHtml(myR.score || '')}" style="max-width:105px; margin-top:0; padding:6px 8px; font-size:12px" onchange="updateMovieRating(${i}, 'score', this.value)" />
+      </div>
+      ${otherSummary ? `<div class="sub">Партнёр — ${escapeHtml(otherSummary)}</div>` : ''}
+    `;
+
+    if (m.photoPath || m.photoDataUrl) {
+      ensurePhotoUrl(m.photoPath, m.photoDataUrl).then(url => {
+        if (!url) return;
+        const slot = div.querySelector('.movie-thumb-slot');
+        if (!slot) return;
+        slot.innerHTML = `<img src="${url}" class="media-thumb" alt="" />`;
+        slot.querySelector('img').onclick = () => openPhotoViewer(m.title, m.desc || '', url, null);
+      });
+    }
+    el.appendChild(div);
+  });
+}
+
+async function delMovie(i) {
+  if (!await askConfirm('Удалить фильм?', `Удалить «${state.movies[i].title}»?`)) return;
+  state.movies.splice(i, 1);
+  await saveState('shared_bundle');
+}
+
+function pickRandomMovie() {
+  const me = getUserKey();
+  const candidates = state.movies.filter(m => (m.ratings?.[me]?.status || 'хочу посмотреть') !== 'просмотрено');
+  const pool = candidates.length ? candidates : state.movies;
+  if (!pool.length) return showToast('Нет фильмов в списке');
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  showToast('Сегодня смотрим: ' + pick.title);
+}
+
+// Игры + импорт с GitHub
+async function addGame() {
+  const title = document.getElementById('gameTitle').value.trim();
+  const link = document.getElementById('gameLink').value.trim();
+  const desc = document.getElementById('gameDesc').value.trim();
+  const fileInput = document.getElementById('gamePhotoFile');
+  const file = fileInput.files[0];
+
+  if (!title) return showToast('Введи название игры');
+
+  const btn = document.getElementById('addGameBtn');
+  btn.disabled = true;
+  try {
+    let photoPath = null, photoDataUrl = null;
+    if (file) {
+      const up = await uploadEncryptedPhotoFile(file);
+      photoPath = up.path;
+      photoDataUrl = up.dataUrl;
+    }
+    state.games.unshift({
+      id: String(Date.now()),
+      title,
+      link,
+      desc,
+      photoPath,
+      photoDataUrl,
+      by: getActorLabel()
+    });
+    document.getElementById('gameTitle').value = '';
+    document.getElementById('gameLink').value = '';
+    document.getElementById('gameDesc').value = '';
+    fileInput.value = '';
+    await saveState('shared_bundle');
+    showToast('Игра добавлена');
+  } catch (e) {
+    showToast('Ошибка: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function importGithubGames() {
+  const user = document.getElementById('ghUserInput').value.trim();
+  if (!user) return showToast('Введи логин GitHub');
+  const prev = document.getElementById('ghGamesPreview');
+  prev.innerHTML = '<div class="sub">Загрузка репозиториев с GitHub...</div>';
+
+  try {
+    const res = await fetch(`https://api.github.com/users/${encodeURIComponent(user)}/repos?per_page=30&sort=updated`);
+    if (!res.ok) throw new Error('Пользователь или репозитории не найдены');
+    const repos = await res.json();
+    // Фильтруем похожие на игры / веб-игры репозитории или показываем все с кнопкой добавления
+    lastImportedGithubGames = repos.map(r => ({
+      title: r.name,
+      link: r.homepage || r.html_url,
+      desc: r.description || `GitHub репозиторий (${r.language || 'code'})`
+    }));
+
+    if (!lastImportedGithubGames.length) {
+      prev.innerHTML = '<div class="sub">Публичных репозиториев не найдено</div>';
+      return;
+    }
+
+    prev.innerHTML = lastImportedGithubGames.map((g, idx) =>
+      `<div class="item">
+        <div class="item-top">
+          <div>
+            <strong>${escapeHtml(g.title)}</strong>
+            <div class="sub">${escapeHtml(g.desc)}</div>
+          </div>
+          <button class="small primary" onclick="addImportedGithubGame(${idx})">+ В игры</button>
+        </div>
+      </div>`
+    ).join('');
+  } catch (e) {
+    prev.innerHTML = `<div class="err">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+async function addImportedGithubGame(idx) {
+  const g = lastImportedGithubGames[idx];
+  if (!g) return;
+  state.games.unshift({
+    id: String(Date.now()) + '_' + idx,
+    title: g.title,
+    link: g.link,
+    desc: g.desc,
+    photoPath: null,
+    photoDataUrl: null,
+    by: getActorLabel()
+  });
+  await saveState('shared_bundle');
+  showToast('Добавлено: ' + g.title);
+}
+
+function renderGames() {
+  const el = document.getElementById('gamesList');
+  if (!state.games.length) {
+    el.innerHTML = '<div class="sub">Игр пока нет</div>';
+    return;
+  }
+  el.innerHTML = '';
+  state.games.forEach((g, i) => {
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
+      <div class="item-top">
+        <div class="row" style="margin:0; align-items:flex-start; flex:1">
+          <span class="game-thumb-slot"></span>
+          <div style="flex:1">
+            <strong>🎮 ${escapeHtml(g.title)}</strong>
+            ${g.desc ? `<div class="sub" style="color:var(--text)">${escapeHtml(g.desc)}</div>` : ''}
+            ${g.link ? `<div class="sub"><a href="${escapeHtml(g.link)}" target="_blank" rel="noopener" style="color:var(--accent-2)">Играть / Ссылка ↗</a></div>` : ''}
+          </div>
+        </div>
+        <button class="small" onclick="delGame(${i})">×</button>
+      </div>
+    `;
+
+    if (g.photoPath || g.photoDataUrl) {
+      ensurePhotoUrl(g.photoPath, g.photoDataUrl).then(url => {
+        if (!url) return;
+        const slot = div.querySelector('.game-thumb-slot');
+        if (!slot) return;
+        slot.innerHTML = `<img src="${url}" class="media-thumb" alt="" />`;
+        slot.querySelector('img').onclick = () => openPhotoViewer(g.title, g.desc || '', url, null);
+      });
+    }
+    el.appendChild(div);
+  });
+}
+
+async function delGame(i) {
+  if (!await askConfirm('Удалить игру?', `Удалить «${state.games[i].title}»?`)) return;
+  state.games.splice(i, 1);
+  await saveState('shared_bundle');
+}
+
+// === Напоминания ===
+async function addReminder() {
+  const title = document.getElementById('remInput').value.trim();
+  const date = document.getElementById('remDate').value;
+  const desc = document.getElementById('remDesc').value.trim();
+  if (!title) return showToast('Введи текст напоминания');
+  state.reminders.push({ id: String(Date.now()), title, date, desc, done: false });
+  document.getElementById('remInput').value = '';
+  document.getElementById('remDesc').value = '';
+  await saveState('shared_bundle');
+  showToast('Напоминание добавлено');
+}
+
+function renderReminders() {
+  const rl = document.getElementById('remList');
+  if (!state.reminders.length) {
+    rl.innerHTML = '<div class="sub">Нет напоминаний</div>';
+    return;
+  }
+  rl.innerHTML = state.reminders.map((r, i) =>
+    `<div class="item">
+      <div class="item-top">
+        <span onclick="toggleRem(${i})" style="flex:1; cursor:pointer; ${r.done ? 'text-decoration:line-through; color:var(--muted)' : ''}">
+          ${r.done ? '✅ ' : '• '}<strong>${escapeHtml(r.title)}</strong>
+          ${r.date ? `<span class="pill" style="margin-left:6px">${escapeHtml(r.date)}</span>` : ''}
+        </span>
+        <button class="small" onclick="delRem(${i})">×</button>
+      </div>
+      ${r.desc ? `<div class="sub">${escapeHtml(r.desc)}</div>` : ''}
+    </div>`
+  ).join('');
+}
+
+async function toggleRem(i) {
+  state.reminders[i].done = !state.reminders[i].done;
+  await saveState('shared_bundle');
+}
+
+async function delRem(i) {
+  state.reminders.splice(i, 1);
+  await saveState('shared_bundle');
 }
 
 // === Навигация и настройки ===
@@ -893,6 +1921,7 @@ function switchTab(id, btn) {
   document.getElementById('tab-' + id).classList.add('active');
   btn.classList.add('active');
 }
+
 function openSettings() {
   document.getElementById('setStart').value = state.dates.start || '';
   document.getElementById('setNext').value = state.dates.next || '';
@@ -902,9 +1931,17 @@ function openSettings() {
   updateAuthUI();
   document.getElementById('settingsModal').classList.add('open');
 }
+
 async function saveSettings() {
-  state.dates.start = document.getElementById('setStart').value;
-  state.dates.next = document.getElementById('setNext').value;
+  const prevSbUrl = cfg.sbUrl;
+  const prevSbKey = cfg.sbKey;
+  const newStart = document.getElementById('setStart').value;
+  const newNext = document.getElementById('setNext').value;
+
+  state.dates.start = newStart;
+  state.dates.next = newNext;
+  state.dates.updatedAt = Date.now();
+
   cfg = {
     pass: document.getElementById('setPass').value,
     sbUrl: document.getElementById('setSbUrl').value.trim(),
@@ -912,16 +1949,35 @@ async function saveSettings() {
   };
   localStorage.setItem('our_space_cfg', JSON.stringify(cfg));
   closeModal('settingsModal');
-  render();
-  await initSupabase();
-  if (sb && currentUser) {
+
+  const cloudChanged = (prevSbUrl !== cfg.sbUrl) || (prevSbKey !== cfg.sbKey);
+  if (cloudChanged) {
+    await saveState('shared_bundle', true);
+    await initSupabase();
+    if (sb && currentUser) {
+      await saveState('shared_bundle');
+    }
+  } else {
     await saveState('shared_bundle');
   }
+  showToast('Настройки сохранены');
 }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-render();
-initSupabase();
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+(async function boot() {
+  await purgeExpiredStatuses();
+  render();
+  await initSupabase();
+  // Периодическая проверка автоудаления статусов (каждые 5 минут)
+  setInterval(async () => {
+    if (await purgeExpiredStatuses()) {
+      await saveState('shared_bundle');
+    }
+  }, 300000);
+})();
 </script>
 </body>
 </html>

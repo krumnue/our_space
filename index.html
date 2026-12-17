@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Our Space — Private</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --card-2: #202431;
+      --text: #eef0f6;
+      --muted: #8b92a5;
+      --accent: #ff6b8b;
+      --accent-2: #7c8cff;
+      --green: #4ade80;
+      --danger: #f87171;
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); padding: 16px 14px 96px;
+      max-width: 520px; margin-inline: auto;
+    }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; }
+    header h1 { font-size: 20px; margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: 11px; padding: 4px 9px; border-radius: 99px; background: var(--card-2); color: var(--green); }
+    .badge.offline { color: var(--muted); }
+    .badge.warn { color: var(--danger); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 15px;
+      border: 1px solid rgba(255,255,255,0.05); position: relative;
+    }
+    .card.full { grid-column: 1 / -1; }
+    .card h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 500; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .big { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    button {
+      background: var(--card-2); color: var(--text); border: none; border-radius: 14px;
+      padding: 10px 14px; font-size: 14px; font-weight: 500; cursor: pointer;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: var(--accent); color: #fff; }
+    button.secondary { background: var(--accent-2); color: #fff; }
+    button.small { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+    input, select, textarea {
+      width: 100%; background: var(--card-2); color: var(--text); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-top: 6px; outline: none;
+    }
+    .row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .item {
+      background: var(--card-2); padding: 10px 12px; border-radius: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px;
+    }
+    .item.done span { text-decoration: line-through; color: var(--muted); }
+    .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .photo-box { background: var(--card-2); border-radius: 12px; overflow: hidden; font-size: 10px; color: var(--muted); position: relative; }
+    .photo-box img, .photo-placeholder {
+      width: 100%; aspect-ratio: 1; object-fit: cover; display: block;
+      background: #141720; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px;
+    }
+    .photo-box .meta { padding: 5px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lock { font-size: 11px; opacity: 0.75; }
+    .nav {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 24px); max-width: 492px;
+      background: rgba(24,27,36,0.92); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 22px;
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; gap: 4px;
+    }
+    .nav button { background: transparent; font-size: 11px; padding: 8px 4px; color: var(--muted); border-radius: 14px; }
+    .nav button.active { background: var(--card-2); color: var(--text); }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--card); border-radius: 22px; padding: 18px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; }
+    .err { color: var(--danger); font-size: 12px; margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Our Space <span id="syncBadge" class="badge offline">Local E2EE</span></h1>
+  <div class="row" style="margin:0">
+    <button class="small" id="authHeaderBtn" onclick="openAuthModal()" style="display:none">Войти</button>
+    <button class="small" onclick="openSettings()">⚙️</button>
+  </div>
+</header>
+
+<!-- Вкладка 1: Виджеты -->
+<div id="tab-home" class="tab active">
+  <div class="grid">
+    <div class="card">
+      <h3>Вместе</h3>
+      <div class="big" id="daysTogether">0 д</div>
+      <div class="sub" id="sinceLabel">укажи дату в ⚙️</div>
+    </div>
+    <div class="card">
+      <h3>До встречи</h3>
+      <div class="big" id="daysLeft">—</div>
+      <div class="sub" id="nextLabel">дата не задана</div>
+    </div>
+
+    <div class="card full">
+      <h3>Статус и настроение <span class="lock">🔒 E2EE</span></h3>
+      <div class="row">
+        <button style="flex:1" onclick="sendMiss()">💓 Я скучаю (<span id="missCount">0</span>)</button>
+        <button style="flex:1" onclick="toggleSleep()" id="sleepBtn">🌙 Ложусь спать</button>
+      </div>
+      <div class="sub" id="lastEvents">Пока нет событий</div>
+      <div class="row">
+        <input id="statusInput" placeholder="Короткий статус (напр. еду домой)..." />
+        <button class="secondary" onclick="saveStatus()">Ок</button>
+      </div>
+      <div class="sub" id="currentStatus"></div>
+    </div>
+
+    <div class="card full">
+      <h3>Цикл <span class="lock" id="cycleLockLabel">🔐 владелец</span></h3>
+      <div id="cycleView" class="sub">Не задан</div>
+      <div class="row">
+        <input type="date" id="cycleDate" />
+        <input type="number" id="cycleLen" value="28" style="max-width:80px" title="Длина цикла" />
+        <button id="cycleSaveBtn" onclick="saveCycle()">Сохранить</button>
+      </div>
+    </div>
+
+    <div id="customWidgets" class="grid" style="grid-column:1/-1"></div>
+
+    <div class="card full" style="text-align:center">
+      <button class="primary" style="width:100%" onclick="openNewWidget()">+ Добавить новый трекер</button>
+    </div>
+  </div>
+</div>
+
+<!-- Вкладка 2: Фото -->
+<div id="tab-photos" class="tab">
+  <div class="card">
+    <h3>Фото с датами <span class="lock">🔒 AES + Storage</span></h3>
+    <input type="file" id="photoFile" accept="image/*" />
+    <div class="row">
+      <input type="date" id="photoDate" />
+      <input type="text" id="photoNote" placeholder="Подпись..." />
+    </div>
+    <button class="primary" style="width:100%; margin-top:8px" id="addPhotoBtn" onclick="addPhoto()">Зашифровать и загрузить</button>
+    <div id="photosGrid" class="photos"></div>
+  </div>
+</div>
+
+<!-- Вкладка 3: Фильмы -->
+<div id="tab-movies" class="tab">
+  <div class="card">
+    <h3>Общий список фильмов</h3>
+    <div class="row">
+      <input id="movieInput" placeholder="Название фильма или сериала..." />
+      <button class="primary" onclick="addMovie()">+</button>
+    </div>
+    <button style="width:100%; margin-top:8px" onclick="pickRandomMovie()">🎲 Выбрать случайный</button>
+    <div id="moviesList" class="list"></div>
+  </div>
+</div>
+
+<!-- Вкладка 4: Напоминания -->
+<div id="tab-notes" class="tab">
+  <div class="card">
+    <h3>Напоминания</h3>
+    <div class="row">
+      <input id="remInput" placeholder="Что не забыть?" />
+      <input type="date" id="remDate" style="max-width:140px" />
+      <button class="primary" onclick="addReminder()">+</button>
+    </div>
+    <div id="remList" class="list"></div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="active" onclick="switchTab('home', this)">🏠<br>Виджеты</button>
+  <button onclick="switchTab('photos', this)">📷<br>Фото</button>
+  <button onclick="switchTab('movies', this)">🎬<br>Фильмы</button>
+  <button onclick="switchTab('notes', this)">⏰<br>Заметки</button>
+</nav>
+
+<!-- Модалка входа Supabase Auth -->
+<div id="authModal" class="modal-bg">
+  <div class="modal">
+    <h3 style="margin-top:0">Вход в аккаунт пары</h3>
+    <div class="sub">Используется для RLS-прав и приватного Storage</div>
+    <label class="sub">Email</label>
+    <input type="email" id="authEmail" placeholder="you@example.com" autocomplete="email" />
+    <label class="sub">Пароль</label>
+    <input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password" />
+    <div id="authError" class="err"></div>
+    <div class="row" style="margin-top:14px">
+      <button style="flex:1" onclick="closeModal('authModal')">Закрыть</button>
+      <button class="primary" style="flex:1" onclick="signInEmail()">Войти</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка настроек -->
+<div id="settingsModal" class="modal-bg">
+  <div class="modal">
+    <h3 style="margin-top:0">Настройки и Приватность</h3>
+    <label class="sub">Дата начала отношений</label>
+    <input type="date" id="setStart" />
+    <label class="sub">Дата следующей встречи</label>
+    <input type="date" id="setNext" />
+    <label class="sub">Секретный ключ шифрования (E2EE)</label>
+    <input type="password" id="setPass" placeholder="Общая фраза (не уходит на сервер)" />
+    <hr style="border-color:rgba(255,255,255,0.08); margin:12px 0">
+    <label class="sub">Supabase URL</label>
+    <input id="setSbUrl" placeholder="https://xxxx.supabase.co" />
+    <label class="sub">Supabase Anon Key</label>
+    <input id="setSbKey" placeholder="eyJ..." />
+    <div id="sessionInfo" class="sub" style="margin-top:10px"></div>
+    <div class="row" id="sessionActions" style="display:none">
+      <button class="small" onclick="signOutUser()">Выйти из аккаунта</button>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button style="flex:1" onclick="closeModal('settingsModal')">Отмена</button>
+      <button class="primary" style="flex:1" onclick="saveSettings()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка нового трекера -->
+<div id="widgetModal" class="modal-bg">
+  <div class="modal">
+    <h3 style="margin-top:0">Новый трекер</h3>
+    <input id="nwTitle" placeholder="Название (напр. Выпила воды, Спорт)" />
+    <select id="nwType">
+      <option value="counter">Счётчик (+1 / -1)</option>
+      <option value="toggle">Переключатель (Да / Нет сегодня)</option>
+      <option value="text">Текстовая заметка / статус</option>
+    </select>
+    <label class="row sub" style="margin-top:10px">
+      <input type="checkbox" id="nwPrivateEdit" style="width:auto; margin:0" />
+      Редактирую только я (привязка к моему аккаунту / RLS)
+    </label>
+    <div class="row" style="margin-top:14px">
+      <button style="flex:1" onclick="closeModal('widgetModal')">Отмена</button>
+      <button class="primary" style="flex:1" onclick="createWidget()">Создать</button>
+    </div>
+  </div>
+</div>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+const STORAGE_BUCKET = 'private-photo';
+
+const defaultState = {
+  dates: { start: '', next: '' },
+  miss: { count: 0, last: '' },
+  sleep: { sleeping: false, since: null, lastDuration: '' },
+  status: { text: '', updated: '' },
+  cycle: { lastStart: '', length: 28, ownerId: null },
+  movies: [],
+  reminders: [],
+  photos: [], // локально: { id, path, dataUrl, date, note }
+  custom: []    // { title, type, privateEdit, ownerId, val }
+};
+
+let state = JSON.parse(localStorage.getItem('our_space_state') || 'null') || structuredClone(defaultState);
+state.cycle = { ...defaultState.cycle, ...(state.cycle || {}) };
+state.photos = state.photos || [];
+state.custom = state.custom || [];
+
+let cfg = JSON.parse(localStorage.getItem('our_space_cfg') || '{"pass":"","sbUrl":"","sbKey":""}');
+let sb = null;
+let currentUser = null;
+let realtimeChannel = null;
+const photoUrlCache = new Map(); // path -> objectURL
+
+// === Клиентское E2EE шифрование (AES-GCM 256-bit) ===
+async function getCryptoKey(pass) {
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(pass || 'local-demo-key'), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: enc.encode('our-space-salt-v1'), iterations: 100000, hash: 'SHA-256' },
+    keyMaterial, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+  );
+}
+
+// Шифрование произвольного Uint8Array -> Uint8Array(12-byte IV + ciphertext)
+async function encryptBytes(bytes) {
+  const key = await getCryptoKey(cfg.pass);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const buf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes);
+  const out = new Uint8Array(iv.length + buf.byteLength);
+  out.set(iv, 0);
+  out.set(new Uint8Array(buf), iv.length);
+  return out;
+}
+
+// Расшифровка Uint8Array(12-byte IV + ciphertext) -> Uint8Array
+async function decryptBytes(raw) {
+  const key = await getCryptoKey(cfg.pass);
+  const iv = raw.slice(0, 12);
+  const data = raw.slice(12);
+  const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
+  return new Uint8Array(buf);
+}
+
+async function encryptData(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  const enc = await encryptBytes(bytes);
+  return btoa(String.fromCharCode(...enc));
+}
+
+async function decryptData(b64) {
+  const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const dec = await decryptBytes(raw);
+  return JSON.parse(new TextDecoder().decode(dec));
+}
+
+// === Права редактирования по owner_id и auth.uid() ===
+function canEditOwned(ownerId) {
+  if (!ownerId) return true;
+  if (!sb || !currentUser) return true; // локальный/анонимный тест
+  return currentUser.id === ownerId;
+}
+
+// Для таблицы `widgets` в Supabase:
+// - общие виджеты (owner_id = null) могут писать оба авторизованных пользователя
+// - личные виджеты (owner_id = uid) пишет только владелец
+async function upsertWidgetRow(id, type, payloadObj, ownerId = null) {
+  if (!sb || !currentUser) return;
+  const payload_enc = await encryptData(payloadObj);
+  const { error } = await sb.from('widgets').upsert({
+    id,
+    type,
+    owner_id: ownerId,
+    payload_enc,
+    updated_at: new Date().toISOString()
+  });
+  if (error) throw error;
+}
+
+// Сохраняем локально + синхронизируем разбитые по правам виджеты в Supabase
+async function saveState(specificSync = null) {
+  // Не сохраняем тяжелые base64 dataUrl в localStorage, если есть путь в Storage
+  const lightPhotos = state.photos.map(p => p.path ? { id: p.id, path: p.path, date: p.date, note: p.note } : p);
+  const toStore = { ...state, photos: lightPhotos };
+  localStorage.setItem('our_space_state', JSON.stringify(toStore));
+  render();
+
+  if (!sb || !currentUser) return;
+
+  try {
+    const targets = specificSync
+      ? [specificSync]
+      : ['shared_bundle', 'cycle_widget', 'private_custom'];
+
+    for (const t of targets) {
+      if (t === 'shared_bundle') {
+        const sharedCustom = state.custom.filter(w => !w.privateEdit);
+        await upsertWidgetRow('shared_bundle', 'bundle', {
+          dates: state.dates,
+          miss: state.miss,
+          sleep: state.sleep,
+          status: state.status,
+          movies: state.movies,
+          reminders: state.reminders,
+          photos: lightPhotos,
+          sharedCustom
+        }, null);
+      } else if (t === 'cycle_widget') {
+        if (state.cycle.lastStart) {
+          const ownerId = state.cycle.ownerId || currentUser.id;
+          if (currentUser.id === ownerId) {
+            await upsertWidgetRow('cycle_widget', 'cycle', state.cycle, ownerId);
+          }
+        }
+      } else if (t === 'private_custom') {
+        const myPrivate = state.custom.filter(w => w.privateEdit && w.ownerId === currentUser.id);
+        await upsertWidgetRow(`private_custom_${currentUser.id}`, 'custom_private', myPrivate, currentUser.id);
+      }
+    }
+    setBadge('Cloud E2EE', 'ok');
+  } catch (e) {
+    console.warn('Sync error:', e);
+    setBadge('RLS / Sync err', 'warn');
+  }
+}
+
+function setBadge(text, mode = 'offline') {
+  const b = document.getElementById('syncBadge');
+  b.textContent = text;
+  b.classList.remove('offline', 'warn');
+  if (mode === 'offline') b.classList.add('offline');
+  if (mode === 'warn') b.classList.add('warn');
+}
+
+// === Авторизация Supabase Auth ===
+function openAuthModal() {
+  document.getElementById('authError').textContent = '';
+  document.getElementById('authModal').classList.add('open');
+}
+
+async function signInEmail() {
+  if (!sb) return;
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const errEl = document.getElementById('authError');
+  errEl.textContent = '';
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) {
+    errEl.textContent = error.message;
+    return;
+  }
+  currentUser = data.user;
+  closeModal('authModal');
+  await pullCloudDataAndSubscribe();
+}
+
+async function signOutUser() {
+  if (!sb) return;
+  await sb.auth.signOut();
+  currentUser = null;
+  if (realtimeChannel) {
+    sb.removeChannel(realtimeChannel);
+    realtimeChannel = null;
+  }
+  closeModal('settingsModal');
+  updateAuthUI();
+  setBadge('Войдите в аккаунт', 'warn');
+}
+
+function updateAuthUI() {
+  const authBtn = document.getElementById('authHeaderBtn');
+  const info = document.getElementById('sessionInfo');
+  const actions = document.getElementById('sessionActions');
+  if (!cfg.sbUrl || !cfg.sbKey) {
+    authBtn.style.display = 'none';
+    info.textContent = 'Облако не настроено (локальный режим).';
+    actions.style.display = 'none';
+    return;
+  }
+  if (currentUser) {
+    authBtn.style.display = 'none';
+    info.textContent = `Вход выполнен: ${currentUser.email}`;
+    actions.style.display = 'flex';
+  } else {
+    authBtn.style.display = 'inline-block';
+    info.textContent = 'Не выполнен вход в Supabase Auth.';
+    actions.style.display = 'none';
+  }
+}
+
+async function applyWidgetRow(row) {
+  if (!row || !row.payload_enc) return;
+  const data = await decryptData(row.payload_enc);
+  if (row.id === 'shared_bundle') {
+    const priv = state.custom.filter(w => w.privateEdit);
+    state.dates = data.dates || state.dates;
+    state.miss = data.miss || state.miss;
+    state.sleep = data.sleep || state.sleep;
+    state.status = data.status || state.status;
+    state.movies = data.movies || [];
+    state.reminders = data.reminders || [];
+    state.photos = data.photos || [];
+    state.custom = [...(data.sharedCustom || []), ...priv];
+  } else if (row.id === 'cycle_widget') {
+    state.cycle = { ...data, ownerId: row.owner_id || data.ownerId || null };
+  } else if (row.type === 'custom_private') {
+    const others = state.custom.filter(w => !(w.privateEdit && w.ownerId === row.owner_id));
+    const list = (Array.isArray(data) ? data : []).map(w => ({ ...w, privateEdit: true, ownerId: row.owner_id || w.ownerId }));
+    state.custom = [...others, ...list];
+  }
+}
+
+async function pullCloudDataAndSubscribe() {
+  if (!sb || !currentUser) return;
+  updateAuthUI();
+  setBadge('Синхронизация...', 'ok');
+
+  const { data: rows, error } = await sb.from('widgets').select('id, type, owner_id, payload_enc');
+  if (error) {
+    console.warn(error);
+    setBadge('Ошибка чтения', 'warn');
+    return;
+  }
+  for (const r of (rows || [])) {
+    try { await applyWidgetRow(r); } catch (e) { console.warn('Decrypt err:', e); }
+  }
+
+  const lightPhotos = state.photos.map(p => p.path ? { id: p.id, path: p.path, date: p.date, note: p.note } : p);
+  localStorage.setItem('our_space_state', JSON.stringify({ ...state, photos: lightPhotos }));
+  render();
+  setBadge('Cloud E2EE', 'ok');
+
+  if (realtimeChannel) sb.removeChannel(realtimeChannel);
+  realtimeChannel = sb.channel('widgets-sync')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'widgets' }, async (payload) => {
+      if (payload.new) {
+        try {
+          await applyWidgetRow(payload.new);
+          localStorage.setItem('our_space_state', JSON.stringify({ ...state, photos: state.photos.map(p => p.path ? { id: p.id, path: p.path, date: p.date, note: p.note } : p) }));
+          render();
+        } catch (e) { console.warn('Realtime decrypt err:', e); }
+      }
+    })
+    .subscribe();
+}
+
+async function initSupabase() {
+  if (realtimeChannel && sb) {
+    sb.removeChannel(realtimeChannel);
+    realtimeChannel = null;
+  }
+  sb = null;
+  currentUser = null;
+
+  if (!cfg.sbUrl || !cfg.sbKey) {
+    setBadge('Local E2EE', 'offline');
+    updateAuthUI();
+    return;
+  }
+
+  sb = supabase.createClient(cfg.sbUrl, cfg.sbKey);
+  const { data } = await sb.auth.getSession();
+  currentUser = data?.session?.user || null;
+  updateAuthUI();
+
+  if (!currentUser) {
+    setBadge('Нужен вход', 'warn');
+    openAuthModal();
+    return;
+  }
+  await pullCloudDataAndSubscribe();
+}
+
+// === Рендер ===
+function daysBetween(d1, d2) {
+  return Math.floor((d2 - d1) / 86400000);
+}
+
+function render() {
+  const now = new Date();
+  if (state.dates.start) {
+    const s = new Date(state.dates.start);
+    document.getElementById('daysTogether').textContent = Math.max(0, daysBetween(s, now)) + ' д';
+    document.getElementById('sinceLabel').textContent = 'с ' + state.dates.start;
+  } else {
+    document.getElementById('daysTogether').textContent = '0 д';
+    document.getElementById('sinceLabel').textContent = 'укажи дату в ⚙️';
+  }
+
+  if (state.dates.next) {
+    const n = new Date(state.dates.next);
+    const left = Math.ceil((n - now) / 86400000);
+    document.getElementById('daysLeft').textContent = left >= 0 ? left + ' д' : 'сегодня!';
+    document.getElementById('nextLabel').textContent = state.dates.next;
+  } else {
+    document.getElementById('daysLeft').textContent = '—';
+    document.getElementById('nextLabel').textContent = 'дата не задана';
+  }
+
+  document.getElementById('missCount').textContent = state.miss.count;
+  const sbBtn = document.getElementById('sleepBtn');
+  sbBtn.textContent = state.sleep.sleeping ? '☀️ Проснулся(ась)' : '🌙 Ложусь спать';
+  let ev = [];
+  if (state.miss.last) ev.push('Скучаю: ' + state.miss.last);
+  if (state.sleep.sleeping && state.sleep.since) ev.push('Спит с ' + new Date(state.sleep.since).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}));
+  else if (state.sleep.lastDuration) ev.push('Последний сон: ' + state.sleep.lastDuration);
+  document.getElementById('lastEvents').textContent = ev.join(' • ') || 'Пока нет событий';
+  document.getElementById('currentStatus').textContent = state.status.text ? `Сейчас: «${state.status.text}» (${state.status.updated})` : '';
+
+  // Цикл и проверка прав владельца
+  const cycleAllowed = canEditOwned(state.cycle.ownerId);
+  document.getElementById('cycleDate').disabled = !cycleAllowed;
+  document.getElementById('cycleLen').disabled = !cycleAllowed;
+  document.getElementById('cycleSaveBtn').disabled = !cycleAllowed;
+  document.getElementById('cycleLockLabel').textContent = cycleAllowed ? '🔐 владелец' : '🔒 только чтение';
+
+  if (state.cycle.lastStart) {
+    const last = new Date(state.cycle.lastStart);
+    const len = Number(state.cycle.length) || 28;
+    const next = new Date(last.getTime() + len * 86400000);
+    const day = daysBetween(last, now) + 1;
+    const left = Math.ceil((next - now) / 86400000);
+    document.getElementById('cycleView').textContent = `День цикла: ${day} • след. примерно ${next.toLocaleDateString()} (через ${left} д)`;
+    document.getElementById('cycleDate').value = state.cycle.lastStart;
+    document.getElementById('cycleLen').value = len;
+  }
+
+  // Пользовательские трекеры
+  const cw = document.getElementById('customWidgets');
+  cw.innerHTML = '';
+  state.custom.forEach((w, i) => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    const allowed = canEditOwned(w.ownerId);
+    const lock = w.privateEdit ? (allowed ? '🔐' : '🔒') : '';
+    const dis = allowed ? '' : 'disabled';
+    if (w.type === 'counter') {
+      div.innerHTML = `<h3>${escapeHtml(w.title)} <span>${lock}</span></h3><div class="big">${w.val || 0}</div>
+        <div class="row"><button class="small" ${dis} onclick="updCustom(${i},-1)">−</button>
+        <button class="small primary" ${dis} onclick="updCustom(${i},1)">+1</button>
+        <button class="small" ${dis} onclick="delCustom(${i})">×</button></div>`;
+    } else if (w.type === 'toggle') {
+      div.innerHTML = `<h3>${escapeHtml(w.title)} <span>${lock}</span></h3>
+        <button class="small ${w.val ? 'primary' : ''}" style="width:100%" ${dis} onclick="togCustom(${i})">${w.val ? '✅ Выполнено' : 'Отметить'}</button>
+        <button class="small" style="margin-top:6px;width:100%" ${dis} onclick="delCustom(${i})">Удалить</button>`;
+    } else {
+      div.innerHTML = `<h3>${escapeHtml(w.title)} <span>${lock}</span></h3><div class="sub" style="color:var(--text)">${escapeHtml(w.val || '—')}</div>
+        <div class="row"><button class="small" ${dis} onclick="editCustomText(${i})">Изменить</button>
+        <button class="small" ${dis} onclick="delCustom(${i})">×</button></div>`;
+    }
+    cw.appendChild(div);
+  });
+
+  // Фильмы
+  const ml = document.getElementById('moviesList');
+  ml.innerHTML = state.movies.map((m, i) =>
+    `<div class="item ${m.done ? 'done' : ''}">
+      <span onclick="toggleMovie(${i})" style="flex:1;cursor:pointer">${m.done ? '✅ ' : '🍿 '}${escapeHtml(m.title)}</span>
+      <button class="small" onclick="delMovie(${i})">×</button>
+    </div>`
+  ).join('') || '<div class="sub">Список пуст</div>';
+
+  // Напоминания
+  const rl = document.getElementById('remList');
+  rl.innerHTML = state.reminders.map((r, i) =>
+    `<div class="item ${r.done ? 'done' : ''}">
+      <span onclick="toggleRem(${i})" style="flex:1;cursor:pointer">${r.done ? '✅ ' : '• '}${escapeHtml(r.title)} <small style="color:var(--muted)">${escapeHtml(r.date || '')}</small></span>
+      <button class="small" onclick="delRem(${i})">×</button>
+    </div>`
+  ).join('') || '<div class="sub">Нет напоминаний</div>';
+
+  // Фото
+  renderPhotos();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderPhotos() {
+  const pg = document.getElementById('photosGrid');
+  pg.innerHTML = '';
+  state.photos.forEach((p, i) => {
+    const box = document.createElement('div');
+    box.className = 'photo-box';
+    const src = p.dataUrl || (p.path ? photoUrlCache.get(p.path) : null);
+
+    if (src) {
+      const img = document.createElement('img');
+      img.src = src;
+      img.onclick = () => deletePhoto(i);
+      box.appendChild(img);
+    } else {
+      const ph = document.createElement('div');
+      ph.className = 'photo-placeholder';
+      ph.textContent = p.path ? '🔒 Загрузка...' : 'Нет фото';
+      ph.onclick = () => loadEncryptedPhoto(p);
+      box.appendChild(ph);
+      if (p.path && sb && currentUser) {
+        loadEncryptedPhoto(p);
+      }
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = `${p.date || ''} ${p.note || ''}`.trim();
+    box.appendChild(meta);
+    pg.appendChild(box);
+  });
+}
+
+// Скачивание и расшифровка фото из Supabase Storage
+async function loadEncryptedPhoto(photoObj) {
+  if (!photoObj.path || !sb || !currentUser || photoUrlCache.has(photoObj.path)) return;
+  try {
+    const { data: blob, error } = await sb.storage.from(STORAGE_BUCKET).download(photoObj.path);
+    if (error) throw error;
+    const encBytes = new Uint8Array(await blob.arrayBuffer());
+    const decBytes = await decryptBytes(encBytes);
+    const url = URL.createObjectURL(new Blob([decBytes], { type: 'image/jpeg' }));
+    photoUrlCache.set(photoObj.path, url);
+    renderPhotos();
+  } catch (e) {
+    console.warn('Photo decrypt/download err:', e);
+  }
+}
+
+// Сжатие, шифрование и загрузка фото в Supabase Storage
+async function addPhoto() {
+  const fileInput = document.getElementById('photoFile');
+  const file = fileInput.files[0];
+  if (!file) return alert('Выбери фото');
+
+  const btn = document.getElementById('addPhotoBtn');
+  btn.disabled = true;
+  btn.textContent = 'Шифрую...';
+
+  try {
+    const jpegBlob = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const max = 900;
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob(b => b ? resolve(b) : reject(new Error('Canvas error')), 'image/jpeg', 0.72);
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+
+    const plainBytes = new Uint8Array(await jpegBlob.arrayBuffer());
+    const encBytes = await encryptBytes(plainBytes);
+    const dateVal = document.getElementById('photoDate').value || new Date().toISOString().slice(0, 10);
+    const noteVal = document.getElementById('photoNote').value.trim();
+
+    if (sb && currentUser) {
+      const filePath = `${currentUser.id}/${Date.now()}_${crypto.randomUUID()}.bin`;
+      const { error } = await sb.storage.from(STORAGE_BUCKET).upload(filePath, new Blob([encBytes], { type: 'application/octet-stream' }), {
+        upsert: false
+      });
+      if (error) throw error;
+
+      const localUrl = URL.createObjectURL(jpegBlob);
+      photoUrlCache.set(filePath, localUrl);
+      state.photos.unshift({ id: filePath, path: filePath, date: dateVal, note: noteVal });
+      fileInput.value = '';
+      document.getElementById('photoNote').value = '';
+      await saveState('shared_bundle');
+    } else {
+      // Локальный fallback если Supabase не подключен
+      const dataUrl = await new Promise(res => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.readAsDataURL(jpegBlob);
+      });
+      state.photos.unshift({ id: String(Date.now()), path: null, dataUrl, date: dateVal, note: noteVal });
+      fileInput.value = '';
+      document.getElementById('photoNote').value = '';
+      await saveState();
+    }
+  } catch (e) {
+    alert('Ошибка загрузки фото: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Зашифровать и загрузить';
+  }
+}
+
+async function deletePhoto(i) {
+  if (!confirm('Удалить фото?')) return;
+  const p = state.photos[i];
+  if (p?.path && sb && currentUser) {
+    await sb.storage.from(STORAGE_BUCKET).remove([p.path]).catch(() => {});
+    if (photoUrlCache.has(p.path)) {
+      URL.revokeObjectURL(photoUrlCache.get(p.path));
+      photoUrlCache.delete(p.path);
+    }
+  }
+  state.photos.splice(i, 1);
+  await saveState('shared_bundle');
+}
+
+// === Действия ===
+function sendMiss() {
+  state.miss.count++;
+  state.miss.last = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  saveState('shared_bundle');
+}
+function toggleSleep() {
+  if (!state.sleep.sleeping) {
+    state.sleep.sleeping = true;
+    state.sleep.since = Date.now();
+  } else {
+    const mins = Math.max(1, Math.round((Date.now() - state.sleep.since) / 60000));
+    state.sleep.lastDuration = `${Math.floor(mins/60)}ч ${mins%60}м`;
+    state.sleep.sleeping = false;
+    state.sleep.since = null;
+  }
+  saveState('shared_bundle');
+}
+function saveStatus() {
+  const v = document.getElementById('statusInput').value.trim();
+  if (!v) return;
+  state.status = { text: v, updated: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) };
+  document.getElementById('statusInput').value = '';
+  saveState('shared_bundle');
+}
+function saveCycle() {
+  if (!canEditOwned(state.cycle.ownerId)) return alert('Этот трекер принадлежит другому аккаунту.');
+  state.cycle = {
+    lastStart: document.getElementById('cycleDate').value,
+    length: Number(document.getElementById('cycleLen').value) || 28,
+    ownerId: state.cycle.ownerId || (currentUser ? currentUser.id : null)
+  };
+  saveState('cycle_widget');
+}
+function addMovie() {
+  const v = document.getElementById('movieInput').value.trim();
+  if (!v) return;
+  state.movies.push({ title: v, done: false });
+  document.getElementById('movieInput').value = '';
+  saveState('shared_bundle');
+}
+function toggleMovie(i) { state.movies[i].done = !state.movies[i].done; saveState('shared_bundle'); }
+function delMovie(i) { state.movies.splice(i, 1); saveState('shared_bundle'); }
+function pickRandomMovie() {
+  const left = state.movies.filter(m => !m.done);
+  if (!left.length) return alert('Нет непросмотренных фильмов!');
+  alert('Сегодня смотрим: ' + left[Math.floor(Math.random() * left.length)].title);
+}
+function addReminder() {
+  const v = document.getElementById('remInput').value.trim();
+  if (!v) return;
+  state.reminders.push({ title: v, date: document.getElementById('remDate').value, done: false });
+  document.getElementById('remInput').value = '';
+  saveState('shared_bundle');
+}
+function toggleRem(i) { state.reminders[i].done = !state.reminders[i].done; saveState('shared_bundle'); }
+function delRem(i) { state.reminders.splice(i, 1); saveState('shared_bundle'); }
+
+// === Конструктор трекеров ===
+function openNewWidget() { document.getElementById('widgetModal').classList.add('open'); }
+function createWidget() {
+  const title = document.getElementById('nwTitle').value.trim();
+  if (!title) return;
+  const privateEdit = document.getElementById('nwPrivateEdit').checked;
+  const ownerId = privateEdit ? (currentUser ? currentUser.id : 'local-owner') : null;
+  state.custom.push({
+    title,
+    type: document.getElementById('nwType').value,
+    privateEdit,
+    ownerId,
+    val: 0
+  });
+  document.getElementById('nwTitle').value = '';
+  document.getElementById('nwPrivateEdit').checked = false;
+  closeModal('widgetModal');
+  saveState(privateEdit ? 'private_custom' : 'shared_bundle');
+}
+function syncCustomItem(i) {
+  saveState(state.custom[i]?.privateEdit ? 'private_custom' : 'shared_bundle');
+}
+function updCustom(i, d) {
+  if (!canEditOwned(state.custom[i].ownerId)) return;
+  state.custom[i].val = Math.max(0, (Number(state.custom[i].val) || 0) + d);
+  syncCustomItem(i);
+}
+function togCustom(i) {
+  if (!canEditOwned(state.custom[i].ownerId)) return;
+  state.custom[i].val = !state.custom[i].val;
+  syncCustomItem(i);
+}
+function editCustomText(i) {
+  if (!canEditOwned(state.custom[i].ownerId)) return;
+  const t = prompt('Новое значение:', state.custom[i].val || '');
+  if (t !== null) { state.custom[i].val = t; syncCustomItem(i); }
+}
+function delCustom(i) {
+  if (!canEditOwned(state.custom[i].ownerId)) return;
+  if (confirm('Удалить трекер?')) {
+    const wasPriv = state.custom[i].privateEdit;
+    state.custom.splice(i, 1);
+    saveState(wasPriv ? 'private_custom' : 'shared_bundle');
+  }
+}
+
+// === Навигация и настройки ===
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+function openSettings() {
+  document.getElementById('setStart').value = state.dates.start || '';
+  document.getElementById('setNext').value = state.dates.next || '';
+  document.getElementById('setPass').value = cfg.pass || '';
+  document.getElementById('setSbUrl').value = cfg.sbUrl || '';
+  document.getElementById('setSbKey').value = cfg.sbKey || '';
+  updateAuthUI();
+  document.getElementById('settingsModal').classList.add('open');
+}
+async function saveSettings() {
+  state.dates.start = document.getElementById('setStart').value;
+  state.dates.next = document.getElementById('setNext').value;
+  cfg = {
+    pass: document.getElementById('setPass').value,
+    sbUrl: document.getElementById('setSbUrl').value.trim(),
+    sbKey: document.getElementById('setSbKey').value.trim()
+  };
+  localStorage.setItem('our_space_cfg', JSON.stringify(cfg));
+  closeModal('settingsModal');
+  render();
+  await initSupabase();
+  if (sb && currentUser) {
+    await saveState('shared_bundle');
+  }
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+render();
+initSupabase();
+</script>
+</body>
+</html>

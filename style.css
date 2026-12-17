@@ -1,0 +1,24 @@
+/* Слой обоев и полупрозрачная вуаль поверх него */
+    #wallpaperLayer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: none;
+    }
+    #wallpaperScrim {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: rgba(15, 17, 23, 0.72);
+      display: none;
+    }
+    body.has-wallpaper {
+      background: transparent;
+    }
+    body.has-wallpaper #wallpaperLayer,
+    body.has-wallpaper #wallpaperScrim {
+      display: block;
+    }
